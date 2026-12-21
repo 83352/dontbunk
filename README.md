@@ -71,8 +71,8 @@ Your CampX password is never logged or stored in a database. With **Keep me sign
 You need Node.js 22 or newer.
 
 ```bash
-git clone https://github.com/83352/attendance-bunk-planner.git
-cd attendance-bunk-planner
+git clone https://github.com/83352/dontbunk.git
+cd dontbunk
 npm install
 npm run dev
 ```
