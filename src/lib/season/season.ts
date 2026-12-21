@@ -43,7 +43,8 @@ export function festiveSeason(): Season | '' {
   return value === 'christmas' || value === 'newyear' ? value : '';
 }
 
-function currentSeason(): Season | null {
+/** The edition running today (set before the first paint), whether or not its decorations are switched off. */
+export function currentSeason(): Season | null {
   const value = document.documentElement.getAttribute('data-season');
   return value === 'christmas' || value === 'newyear' ? value : null;
 }

@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useHatHint } from '@/lib/season/use-hat-hint';
+import { HatHintTag } from '../christmas/HatHint';
 import { fireworksMessage, newYearVerdict } from '@/lib/season/new-year';
 import type { ResultMode, Tier } from '@/lib/season/season';
 
@@ -13,6 +15,14 @@ const SHOW_MS = 3600;
 export function PartyHat() {
   const taps = useRef<number[]>([]);
   const hat = useRef<HTMLButtonElement>(null);
+  const [streak, setStreak] = useState(0);
+  const hint = useHatHint(streak, TAPS);
+  // A run that stalls starts over, and so does the countdown on the tag.
+  useEffect(() => {
+    if (streak === 0) return;
+    const timer = window.setTimeout(() => setStreak(0), TAP_WINDOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [streak]);
 
   function tap() {
     const element = hat.current;
@@ -25,12 +35,17 @@ export function PartyHat() {
     taps.current = [...taps.current.filter((at) => now - at < TAP_WINDOW_MS), now];
     if (taps.current.length >= TAPS) {
       taps.current = [];
+      setStreak(0);
+      hint.done();
       window.dispatchEvent(new CustomEvent(FIREWORKS_EVENT));
+      return;
     }
+    setStreak(taps.current.length);
   }
 
   return (
-    <button ref={hat} type="button" className="ny-only ny-hat" onClick={tap} onAnimationEnd={() => hat.current?.removeAttribute('data-tapped')} aria-label="Party hat. Tap it a few times.">
+    <Fragment>
+    <button ref={hat} type="button" className="ny-only ny-hat" data-hint={hint.inviting ? '' : undefined} onClick={tap} onAnimationEnd={() => hat.current?.removeAttribute('data-tapped')} aria-label="Party hat. Tap it a few times.">
       <svg viewBox="0 0 24 30" aria-hidden="true">
         <path d="M12 4 3 27h18z" fill="#b7f14a" stroke="#000" strokeWidth="1.6" strokeLinejoin="round" />
         <path d="M9.2 11.2 15 13.6M6.9 17.1 17.4 21.3" stroke="#ff4b00" strokeWidth="2.6" />
@@ -40,6 +55,8 @@ export function PartyHat() {
         </g>
       </svg>
     </button>
+    <HatHintTag label={hint.label} className="ny-only" />
+    </Fragment>
   );
 }
 

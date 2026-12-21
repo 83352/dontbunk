@@ -9,6 +9,8 @@
  *   public/icon-512.png                     the manifest's icon, and the install overlay's
  *   public/icon-512-maskable.png            Android home screen (cropped to a circle or squircle)
  *   public/og-card.png                      link previews on WhatsApp, Telegram, X
+ *   public/*-xmas.*, public/*-ny.*          the same icons wearing a hat: a Santa hat in December, a party
+ *                                           hat from 1 to 7 January (src/lib/tab-icon.ts and manifest.ts pick them)
  *
  *   node scripts/brand-assets.mjs            writes them in place
  *   node scripts/brand-assets.mjs <folder>   writes them to <folder> instead, to look at first
@@ -33,6 +35,8 @@ const PAPER = '#fffdf7'; // --color-panel
 const LIME = '#b7f14a';
 const LIME_INK = '#14261c';
 const MUTED = '#55555a';
+const BERRY = '#d81a2a'; // --color-tier-red, the Santa hat
+const ORANGE = '#ff4b00'; // --color-orange, the party hat
 
 /**
  * The mark: a percent sign made of two squares and a slash, on an ink tile. The first square and the
@@ -41,8 +45,9 @@ const MUTED = '#55555a';
  * (size - 2 * inset) a multiple of 10, so the squares' edges land on whole pixels and stay sharp.
  * Without the tile, it's the mark alone, for the card's ink header. `day` is the tab icon for daylight:
  * a lime tile, the first square and slash in LIME_INK, the second square cream with a LIME_INK edge.
+ * `hat` ('santa' | 'party') sits a hat on the first square, in the margin above it.
  */
-function iconSvg(size, inset, { tile = true, day = false } = {}) {
+function iconSvg(size, inset, { tile = true, day = false, hat = null } = {}) {
   const mark = size - 2 * inset;
   // Mark units: the mark is drawn in a 100-unit box.
   const at = (units) => +(inset + (units / 100) * mark).toFixed(3);
@@ -57,8 +62,34 @@ function iconSvg(size, inset, { tile = true, day = false } = {}) {
     `<rect x="${at(0)}" y="${at(0)}" width="${side}" height="${side}" fill="${first}"/>`,
     `<polygon points="${slash}" fill="${first}"/>`,
     `<rect x="${at(70)}" y="${at(70)}" width="${side}" height="${side}" fill="${second}"${edge}/>`,
+    hat ? hatSvg(hat, inset, mark, day) : '',
     '</svg>',
   ].join('');
+}
+
+/**
+ * A hat on the first square, drawn in mark units (the square is 0 to 30): it comes down over the square's
+ * top, as a hat on a head, and rises into the margin, which is 30 units at the smallest (the favicon).
+ * Big and flat, no outlines, so it still reads at 16 px.
+ */
+function hatSvg(hat, inset, mark, day) {
+  const unit = mark / 100;
+  const shapes = hat === 'santa'
+    ? [
+      // The cap leans right and droops, the bobble at its tip; the fur brim is wider than the square.
+      `<path d="M -2 2 C 0 -24 22 -32 47 -13 L 34 2 Z" fill="${BERRY}"/>`,
+      `<rect x="-7" y="-2" width="44" height="11" rx="4" fill="${CREAM}"/>`,
+      `<circle cx="47" cy="-13" r="7" fill="${CREAM}"/>`,
+    ]
+    : [
+      // A party cone tipped a little left, one band round it, a bobble on top.
+      '<g transform="rotate(-10 15 8)">',
+      `<polygon points="-4,8 34,8 15,-24" fill="${ORANGE}"/>`,
+      `<polygon points="4.5,-9.7 25.5,-9.7 22.5,-14.7 7.5,-14.7" fill="${day ? LIME_INK : CREAM}"/>`,
+      `<circle cx="15" cy="-24" r="5.5" fill="${day ? BERRY : LIME}"/>`,
+      '</g>',
+    ];
+  return [`<g transform="translate(${inset} ${inset}) scale(${+unit.toFixed(5)})">`, ...shapes, '</g>'].join('');
 }
 
 const dataUri = (svg) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
@@ -170,6 +201,18 @@ async function main() {
     'public/icon-512-maskable.png': await pngFromSvg(iconSvg(512, 136), 512),
     'public/og-card.png': await render(card(), 1200, 630, fonts),
   };
+  // The seasonal twins: the same files wearing a hat.
+  for (const [hat, tag] of [['santa', 'xmas'], ['party', 'ny']]) {
+    const night = iconSvg(32, 6, { hat });
+    const day = iconSvg(32, 6, { hat, day: true });
+    files[`public/icon-${tag}.svg`] = Buffer.from(night);
+    files[`public/favicon-${tag}.ico`] = await tabIco(night);
+    files[`public/icon-day-${tag}.svg`] = Buffer.from(day);
+    files[`public/favicon-day-${tag}.ico`] = await tabIco(day);
+    files[`public/apple-icon-${tag}.png`] = await pngFromSvg(iconSvg(180, 40, { hat }), 180);
+    files[`public/icon-512-${tag}.png`] = await pngFromSvg(iconSvg(512, 116, { hat }), 512);
+    files[`public/icon-512-maskable-${tag}.png`] = await pngFromSvg(iconSvg(512, 136, { hat }), 512);
+  }
 
   for (const [path, data] of Object.entries(files)) {
     const target = OUT ? join(OUT, basename(path)) : join(ROOT, path);

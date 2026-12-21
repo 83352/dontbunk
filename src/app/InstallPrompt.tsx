@@ -6,6 +6,7 @@ import {
   closeInstall, getInstallSnapshot, openInstall, requestAutomaticInstall, runInstall, SERVER_INSTALL_SNAPSHOT,
   startInstallWatch, subscribeInstall,
 } from '@/lib/install-store';
+import { currentSeason, subscribeFestive } from '@/lib/season/season';
 
 /** Rendered under the result, so wait a moment: the student reads their number before the overlay covers it. */
 const SHOW_AFTER_MS = 4000;
@@ -63,11 +64,14 @@ function InstallOverlay({ platform, canPrompt, open, onInstall, onClose }: {
     if (!open && element.open) element.close();
   }, [open]);
 
+  // The icon the phone will put on the home screen: in season the manifest hands out the hatted one.
+  const season = useSyncExternalStore(subscribeFestive, currentSeason, () => null);
+
   return (
     <dialog ref={dialog} aria-labelledby="install-prompt-title" onClose={onClose} className="fullscreen">
       <div className="mx-auto flex min-h-full w-full max-w-[360px] flex-col items-center justify-center px-6 py-8 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- the app icon at 96px; next/image adds nothing here */}
-        <img src="/icon-512.png" alt="" width={96} height={96} className="size-24 border border-edge" />
+        <img src={appIcon(season)} alt="" width={96} height={96} className="size-24 border border-edge" />
         <h2 id="install-prompt-title" className="mt-6 text-[24px] leading-[1.2] font-extrabold tracking-[-.015em]">Add dontbunk to your home screen</h2>
         <p className="mt-2 text-[15px] leading-[1.45] text-muted">It opens like an app, straight to your number.</p>
 
@@ -119,4 +123,10 @@ function MoreIcon() {
       <path d="M2 3h.01M7 3h.01M12 3h.01" />
     </svg>
   );
+}
+
+function appIcon(season: ReturnType<typeof currentSeason>): string {
+  if (season === 'christmas') return '/icon-512-xmas.png';
+  if (season === 'newyear') return '/icon-512-ny.png';
+  return '/icon-512.png';
 }

@@ -46,15 +46,45 @@ describe('applyTabIcon', () => {
     expect(l.attrs.href).toBe('/icon.svg?icon.newhash.svg');
   });
 
-  it('never touches the home-screen icon, the manifest or other links', () => {
-    const others = [link('/apple-icon.png?apple-icon.20bi0p1u0uulv.png'), link('/manifest.webmanifest'), link('/other.svg')];
+  it('never touches the manifest or other links, even in season', () => {
+    const others = [link('/manifest.webmanifest'), link('/other.svg')];
     const before = others.map((l) => ({ ...l.attrs }));
-    expect(applyTabIcon(others, true)).toBe(false);
+    expect(applyTabIcon(others, true, 'christmas')).toBe(false);
     expect(others.map((l) => l.attrs)).toEqual(before);
   });
 
   it('skips a link with no href', () => {
     const empty = link('');
     expect(applyTabIcon([empty], true)).toBe(false);
+  });
+
+  it('puts the season\'s hat on the tab icons, by day and by night', () => {
+    const links = [svg(), ico()];
+    applyTabIcon(links, false, 'christmas');
+    expect(links.map((l) => l.attrs.href)).toEqual(['/icon-xmas.svg', '/favicon-xmas.ico']);
+    applyTabIcon(links, true, 'christmas');
+    expect(links.map((l) => l.attrs.href)).toEqual(['/icon-day-xmas.svg', '/favicon-day-xmas.ico']);
+    applyTabIcon(links, true, 'newyear');
+    expect(links.map((l) => l.attrs.href)).toEqual(['/icon-day-ny.svg', '/favicon-day-ny.ico']);
+    applyTabIcon(links, false, 'newyear');
+    expect(links.map((l) => l.attrs.href)).toEqual(['/icon-ny.svg', '/favicon-ny.ico']);
+  });
+
+  it('takes the hat off when the season ends or the decorations are switched off', () => {
+    const links = [svg(), ico()];
+    applyTabIcon(links, false, 'christmas');
+    expect(applyTabIcon(links, false, null)).toBe(true);
+    expect(links.map((l) => l.attrs.href)).toEqual(['/icon.svg?icon.3ro8ez-mpleoa.svg', '/favicon.ico?favicon.3595_lc422cm6.ico']);
+  });
+
+  it('puts the hat on the home-screen icon in season, and never its day twin', () => {
+    const apple = link('/apple-icon.png?apple-icon.20bi0p1u0uulv.png');
+    expect(applyTabIcon([apple], true, null)).toBe(false);
+    applyTabIcon([apple], true, 'christmas');
+    expect(apple.attrs.href).toBe('/apple-icon-xmas.png');
+    applyTabIcon([apple], false, 'newyear');
+    expect(apple.attrs.href).toBe('/apple-icon-ny.png');
+    applyTabIcon([apple], true, null);
+    expect(apple.attrs.href).toBe('/apple-icon.png?apple-icon.20bi0p1u0uulv.png');
   });
 });

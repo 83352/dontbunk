@@ -1,6 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { useHatHint } from '@/lib/season/use-hat-hint';
+import { HatHintTag } from './HatHint';
 import { SantaHatArt } from './ornaments';
 
 export const SLEIGH_EVENT = 'dontbunk:sleigh';
@@ -14,6 +16,14 @@ const TAP_WINDOW_MS = 4000;
 export function SantaHat() {
   const taps = useRef<number[]>([]);
   const hat = useRef<HTMLButtonElement>(null);
+  const [streak, setStreak] = useState(0);
+  const hint = useHatHint(streak, TAPS_FOR_SLEIGH);
+  // A run that stalls starts over, and so does the countdown on the tag.
+  useEffect(() => {
+    if (streak === 0) return;
+    const timer = window.setTimeout(() => setStreak(0), TAP_WINDOW_MS);
+    return () => window.clearTimeout(timer);
+  }, [streak]);
 
   function tap() {
     const element = hat.current;
@@ -27,14 +37,21 @@ export function SantaHat() {
     taps.current = [...taps.current.filter((at) => now - at < TAP_WINDOW_MS), now];
     if (taps.current.length >= TAPS_FOR_SLEIGH) {
       taps.current = [];
+      setStreak(0);
+      hint.done();
       window.dispatchEvent(new CustomEvent(SLEIGH_EVENT));
+      return;
     }
+    setStreak(taps.current.length);
   }
 
   return (
-    <button ref={hat} type="button" className="xmas-only xmas-block xmas-hat" onClick={tap} onAnimationEnd={() => hat.current?.removeAttribute('data-tapped')} aria-label="Santa hat. Tap it a few times.">
+    <Fragment>
+    <button ref={hat} type="button" className="xmas-only xmas-block xmas-hat" data-hint={hint.inviting ? '' : undefined} onClick={tap} onAnimationEnd={() => hat.current?.removeAttribute('data-tapped')} aria-label="Santa hat. Tap it a few times.">
       <SantaHatArt />
     </button>
+    <HatHintTag label={hint.label} className="xmas-only xmas-block" />
+    </Fragment>
   );
 }
 
