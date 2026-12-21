@@ -55,8 +55,18 @@ export function ErrorPreview() {
  * `still=1` turns all animation and transitions off so nothing is caught mid-move (`still=loops`: only the
  * repeating ones, the status dot, skeleton sweep and dots, so a motion capture times the entrance alone);
  * `scheme=light` keeps the light palette when the machine is set to dark.
+ * `festive=on|off` forces the seasonal decorations whatever the date, `season=christmas|newyear` picks which
+ * (Christmas by default); `xmas=eve|day` previews those two days, `ny=day` New Year's Day.
  */
-export function DevTools({ press, still, light }: { press?: string; still?: 'all' | 'loops'; light?: boolean }) {
+export function DevTools({ press, still, light, festive, season, xmas, ny }: { press?: string; still?: 'all' | 'loops'; light?: boolean; festive?: 'on' | 'off'; season?: 'christmas' | 'newyear'; xmas?: 'eve' | 'day'; ny?: 'day' }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const picked = season ?? 'christmas';
+    if (festive === 'on') { root.dataset.season = picked; root.dataset.festive = picked; }
+    if (festive === 'off') { root.dataset.season = picked; delete root.dataset.festive; }
+    if (xmas) root.dataset.xmas = xmas;
+    if (ny) root.dataset.ny = ny;
+  }, [festive, season, xmas, ny]);
   useEffect(() => {
     if (light) {
       // Switched with transitions held off, so colours snap instead of fading in from dark

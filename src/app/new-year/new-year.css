@@ -1,0 +1,111 @@
+/* ===========================================================================
+   The New Year edition (src/lib/season/new-year.ts), 1 to 7 January: the morning after.
+   Cut-paper bunting, a party hat, a little confetti on the cards and a slow fall of it
+   behind the page, all in the house colours with an ink edge. Scoped to
+   <html data-festive="newyear">; motion stops under reduced motion.
+=========================================================================== */
+
+:root {
+  --ny-string: #111;
+  --ny-edge: #111;
+  --ny-confetti: #b7f14a, #ff4b00, #f4d035, #3d7bf5, #111;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) { --ny-string: #6b675d; --ny-edge: #0c0c0b; --ny-confetti: #b7f14a, #ff6a26, #f4d035, #6d9dff, #f2eee3; }
+}
+:root[data-scheme="dark"] { --ny-string: #6b675d; --ny-edge: #0c0c0b; --ny-confetti: #b7f14a, #ff6a26, #f4d035, #6d9dff, #f2eee3; }
+
+.ny-only, .ny-day-only { display: none !important; }
+[data-festive="newyear"] .ny-only { display: block !important; }
+[data-festive="newyear"] .ny-only.ny-flex { display: flex !important; }
+[data-festive="newyear"][data-ny="day"] .ny-day-only { display: revert !important; }
+[data-ny="day"] .ny-ordinary { display: none !important; }
+
+/* The switch: a sparkle in place of the tree, and its own words. */
+.season-ny { display: none !important; }
+[data-season="newyear"] .season-ny { display: revert !important; }
+[data-season="newyear"] .season-xmas { display: none !important; }
+[data-season="newyear"]:not([data-festive]) .xmas-switch .season-ny.xmas-switch-on { display: none !important; }
+[data-festive] .xmas-switch .season-ny.xmas-switch-off { display: none !important; }
+
+[data-festive="newyear"] .site-header { position: relative; z-index: 2; }
+
+.ny-hat {
+  position: absolute;
+  /* Perched on the stem of the "d", tipped a little to the right. */
+  left: 8px;
+  top: -6px;
+  width: 16px;
+  height: 20px;
+  rotate: 12deg;
+  transform-origin: 50% 95%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ny-hat::after { content: ""; position: absolute; inset: -6px -8px -4px -8px; }
+.ny-hat svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ny-hat .ny-tassel { transform-box: fill-box; transform-origin: 50% 100%; }
+.ny-hat[data-tapped] { animation: ny-hat-hop .45s var(--ease-out); }
+.ny-hat[data-tapped] .ny-tassel { animation: ny-tassel .45s var(--ease-out); }
+@keyframes ny-hat-hop {
+  0% { rotate: 12deg; translate: 0 0; }
+  35% { rotate: 20deg; translate: 0 -3px; }
+  70% { rotate: 7deg; translate: 0 0; }
+  100% { rotate: 12deg; }
+}
+@keyframes ny-tassel { 35% { scale: 1.25; } 70% { scale: .9; } }
+
+.ny-bunting {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -19px;
+  height: 20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ny-bunting svg { display: block; width: 100%; height: 20px; }
+
+/* A few paper bits on the left of each card's top edge, as if they landed there. */
+:root {
+  --ny-bits: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 14'%3E%3Cg stroke='%23111' stroke-width='1'%3E%3Crect x='4' y='7' width='9' height='4' fill='%23b7f14a' transform='rotate(-18 8 9)'/%3E%3Crect x='22' y='4' width='4' height='9' fill='%23ff4b00' transform='rotate(24 24 8)'/%3E%3Ccircle cx='40' cy='10' r='2.6' fill='%23f4d035'/%3E%3Crect x='52' y='8' width='9' height='3.6' fill='%233d7bf5' transform='rotate(12 56 10)'/%3E%3Crect x='72' y='6' width='3.6' height='8' fill='%23b7f14a' transform='rotate(-30 74 10)'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-festive="newyear"] .frame:not(dialog) { position: relative; }
+[data-festive="newyear"] .frame:not(dialog)::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -12px;
+  left: 12px;
+  width: min(90px, 30%);
+  height: 14px;
+  background: var(--ny-bits) no-repeat left bottom / contain;
+  pointer-events: none;
+}
+
+/* --- Fireworks: paper rays opening out, then falling away. --- */
+.ny-burst {
+  position: absolute;
+  translate: -50% -50%;
+  scale: 0;
+  opacity: 0;
+  overflow: visible;
+  animation: ny-burst 1.5s cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes ny-burst {
+  0% { scale: .1; opacity: 1; }
+  55% { opacity: 1; }
+  100% { scale: 1; opacity: 0; translate: -50% -40%; }
+}
+
+.ny-day-mark { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; pointer-events: none; }
+@media (min-width: 650px) { .ny-day-mark { top: 4px; right: 4px; width: 13px; height: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-hat[data-tapped], .ny-hat[data-tapped] .ny-tassel { animation: none !important; }
+  .ny-burst { display: none; }
+}
+
+@media print {
+  .ny-bunting, .ny-hat { display: none !important; }
+}

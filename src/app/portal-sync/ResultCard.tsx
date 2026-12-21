@@ -8,6 +8,8 @@ import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
 import { Phrases } from '../Phrases';
 import type { Tier } from './result-tier';
+import { FestiveVerdict } from '../christmas/FestiveVerdict';
+import { NewYearVerdict } from '../new-year/NewYear';
 
 /** The top of the card, title band and number, is filled with its tier's colour; the ink is made for that fill. */
 const TIER_STYLES: Record<Tier, string> = {
@@ -126,6 +128,7 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
     // animate-lift: arriving after the page is up, it comes in flat and lifts onto its shadow.
     <section
       aria-labelledby="result-heading"
+      data-result-tier={tier}
       className={`frame @container relative z-10 mb-1 ${arrived ? 'animate-lift' : restoredAtMount ? 'animate-appear' : ''}`}
       style={arrived && arrivalDelayMs ? { animationDelay: `${arrivalDelayMs}ms` } : undefined}
     >
@@ -155,6 +158,8 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
             <Phrases parts={[result.heldPeriods === 0 ? <>Nothing marked yet</> : <>You&rsquo;re at <strong className="font-bold">{result.currentPercentage.toFixed(2)}%</strong> now</>, `${target}% needed`]} />
           </p>
           <p className="mt-[5px] font-mono text-[12px] leading-[1.4] font-medium">Updated {istClock(fetchedAt)} from CampX</p>
+          <FestiveVerdict mode={mode} tier={tier} />
+          <NewYearVerdict mode={mode} tier={tier} />
         </div>
       </div>
       <dl className={`grid grid-cols-2 gap-x-3.5 gap-y-4 border-t border-edge px-4 pt-3.5 pb-4 ${dateValue ? '' : '@[560px]:grid-cols-4'}`}>

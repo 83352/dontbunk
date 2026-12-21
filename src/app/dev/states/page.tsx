@@ -22,9 +22,9 @@ export default async function StatesPage({ searchParams }: PageProps<'/dev/state
   // Outside development this is the 404 screen (noindex). Its status is 200, not 404: the root loading.tsx
   // starts the response before this runs. Checked first, so the page stays prerendered rather than rendered per visit.
   if (process.env.NODE_ENV !== 'development') notFound();
-  const { s, press, still, scheme, arrive } = await searchParams;
+  const { s, press, still, scheme, arrive, festive, season, xmas, ny } = await searchParams;
   const scenario = typeof s === 'string' && s in SCENARIOS ? (s as Scenario) : null;
-  const tools = <DevTools press={typeof press === 'string' ? press : undefined} still={still === '1' ? 'all' : still === 'loops' ? 'loops' : undefined} light={scheme === 'light'} />;
+  const tools = <DevTools press={typeof press === 'string' ? press : undefined} still={still === '1' ? 'all' : still === 'loops' ? 'loops' : undefined} light={scheme === 'light'} festive={festive === 'on' || festive === 'off' ? festive : undefined} season={season === 'christmas' || season === 'newyear' ? season : undefined} xmas={xmas === 'eve' || xmas === 'day' ? xmas : undefined} ny={ny === 'day' ? 'day' : undefined} />;
 
   if (!scenario) {
     // Each whole row is the link, its scenario key on the right in mono.

@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useState } from 'react';
+import { CalendarMark } from './christmas/CalendarMark';
 import type { MonthCalendarData } from '@/domain/schedule/calendar';
 import { DaySheet } from './DaySheet';
 import { formatDay, formatWeekdayDay } from '@/lib/format-date';
@@ -141,12 +142,12 @@ function DayCell({ cell, isExpanded, isTappable, onDayClick }: DayCellProps) {
   // not a dashed border is drawn, so numbers line up across the week. Wider screens get
   // taller tiles, so a 600px-wide calendar's days don't flatten into strips.
   const className = [
-    'flex h-[46px] w-full flex-col items-center justify-center gap-[5px] pt-1 phone:h-14',
+    'relative flex h-[46px] w-full flex-col items-center justify-center gap-[5px] pt-1 phone:h-14',
     tone,
     // The fill stops inside the dashed edge, so the dashes sit on the panel and read on any tile, today's ink one included.
     needsAnswer && 'border-[1.5px] border-dashed border-amber bg-clip-padding',
     // The tap area reaches halfway into each gap, so taps land on a day 46px wide on a 375px phone, where the tile itself is 42.
-    isTappable && `relative after:absolute after:-inset-0.5 cursor-pointer transition-[scale] duration-200 ease-out hover:inset-ring active:scale-96 active:duration-100 ${isToday ? 'hover:inset-ring-panel' : 'hover:inset-ring-ink'}`,
+    isTappable && `after:absolute after:-inset-0.5 cursor-pointer transition-[scale] duration-200 ease-out hover:inset-ring active:scale-96 active:duration-100 ${isToday ? 'hover:inset-ring-panel' : 'hover:inset-ring-ink'}`,
     isExpanded && 'outline-2 outline-offset-2 outline-ink',
     // Another month's day is much fainter, so the weeks read on without competing with this month.
     outsideMonth && !isExpanded && 'opacity-[.42]',
@@ -169,6 +170,7 @@ function DayCell({ cell, isExpanded, isTappable, onDayClick }: DayCellProps) {
 
   const content = (
     <>
+      <CalendarMark iso={iso} />
       <span className={`text-[14px] leading-[15px] ${empty && !isToday ? 'font-medium' : 'font-bold'}`}>{day}</span>
       <span className="flex h-[14px] items-center gap-[3px]">
         {isToday ? (

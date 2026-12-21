@@ -1,6 +1,7 @@
 import { InstallController, InstallLink } from './InstallPrompt';
 import { MadeBy } from './MadeBy';
 import { SiteHeader } from './SiteHeader';
+import { Festive } from './christmas/Festive';
 
 /**
  * The frame every app page sits in: the ink header, the content column, and the footer.
@@ -18,6 +19,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
         <InstallLink />
       </footer>
       <InstallController />
+      <Festive />
     </div>
   );
 }

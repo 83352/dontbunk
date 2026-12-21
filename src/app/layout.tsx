@@ -2,12 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./styles/tokens.css";
+import "./christmas/christmas.css";
+import "./new-year/new-year.css";
 import { SITE_UNDER_MAINTENANCE } from "@/lib/maintenance";
 import { MaintenanceNotice } from "./portal-sync/MaintenanceNotice";
 import { SiteHeader } from "./SiteHeader";
 import { schemeScript } from "@/lib/scheme";
 import { dialogScrollbarScript } from "@/lib/dialog-scrollbar";
 import { TabIcon } from "./TabIcon";
+import { seasonScript } from "@/lib/season/season";
 
 // The site is the portal-sync app; the earlier section-picker calculator and
 // admin panel live on the improved-main and portal branches.
@@ -63,6 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" className={`${fontDisplay.variable} ${fontSans.variable} ${fontMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: schemeScript }} />
+        {/* The Christmas edition: marks December (IST) on <html> before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
         {/* Keeps a classic scrollbar's width while a dialog holds the page, so the page doesn't move sideways. */}
         <script dangerouslySetInnerHTML={{ __html: dialogScrollbarScript }} />
       </head>

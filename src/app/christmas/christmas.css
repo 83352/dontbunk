@@ -1,0 +1,228 @@
+/* ===========================================================================
+   The Christmas edition (src/lib/season/christmas.ts): printed-slip Christmas.
+   Flat cut-paper shapes with an ink outline, the house palette (cream, ink, lime,
+   orange) plus a holly green and a berry red; the only glow is on the lights.
+   Everything here is scoped to <html data-festive> (or data-season for the switch),
+   so the page without it is untouched. Motion stops under reduced motion.
+=========================================================================== */
+
+:root {
+  --xmas-snow: #fffdf7;
+  --xmas-snow-shade: #e4e0d4;
+  --xmas-holly: #1f7a3e;
+  --xmas-berry: #d81a2a;
+  --xmas-gold: #f4d035;
+  --xmas-wire: #111;
+  --xmas-glow: 0;
+  /* Cream on cream would vanish, so by day the flakes are a cold grey-blue. */
+  --xmas-flake: #9fb0c0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) { --xmas-snow: #f2eee3; --xmas-snow-shade: #b9b4a6; --xmas-holly: #3fa463; --xmas-wire: #4a473f; --xmas-glow: 1; --xmas-flake: #f2eee3; }
+}
+:root[data-scheme="dark"] { --xmas-snow: #f2eee3; --xmas-snow-shade: #b9b4a6; --xmas-holly: #3fa463; --xmas-wire: #4a473f; --xmas-glow: 1; --xmas-flake: #f2eee3; }
+
+/* Only in the edition: the switch shows all December; the rest only while the decorations are on. */
+.xmas-season-only { display: none !important; }
+[data-season] .xmas-season-only { display: inline-flex !important; }
+.xmas-only { display: none !important; }
+[data-festive="christmas"] .xmas-only { display: revert !important; }
+[data-festive="christmas"] .xmas-only.xmas-flex { display: flex !important; }
+[data-festive="christmas"] .xmas-only.xmas-block { display: block !important; }
+[data-festive="christmas"] .xmas-hide { display: none !important; }
+.xmas-eve-only, .xmas-day-only { display: none !important; }
+[data-festive="christmas"][data-xmas="eve"] .xmas-eve-only,
+[data-festive="christmas"][data-xmas="day"] .xmas-day-only { display: revert !important; }
+[data-xmas] .xmas-ordinary { display: none !important; }
+
+/* The switch: on reads as a lit bulb. */
+.xmas-switch .xmas-switch-on { display: none; }
+[data-festive] .xmas-switch .xmas-switch-on { display: flex; }
+[data-festive] .xmas-switch .xmas-switch-off { display: none; }
+
+/* --- Header: a hat on the logo, and a string of lights along its bottom edge. --- */
+[data-festive="christmas"] .site-header { position: relative; z-index: 2; }
+
+.xmas-hat {
+  position: absolute;
+  /* On the "d": the brim sits on the letter's shoulder, tipped to the left. */
+  left: -3px;
+  top: -9px;
+  width: 30px;
+  height: 26px;
+  rotate: -16deg;
+  transform-origin: 70% 90%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A bigger tap area than the drawing. */
+.xmas-hat::after { content: ""; position: absolute; inset: -8px -6px -4px -8px; }
+.xmas-hat svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.xmas-hat .xmas-pom { transform-box: fill-box; transform-origin: center; }
+.xmas-hat[data-tapped] { animation: xmas-hat-wobble .5s var(--ease-out); }
+.xmas-hat[data-tapped] .xmas-pom { animation: xmas-pom-bob .5s var(--ease-out); }
+@keyframes xmas-hat-wobble {
+  0% { rotate: -16deg; }
+  30% { rotate: -26deg; }
+  60% { rotate: -10deg; }
+  100% { rotate: -16deg; }
+}
+@keyframes xmas-pom-bob {
+  30% { translate: -2px 2px; }
+  60% { translate: 1px -1px; }
+}
+
+.xmas-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -15px;
+  height: 18px;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The snow canvas sits under the page (z-index -1), which the body's own fill would cover; html keeps the same colour. */
+[data-festive] body { background: transparent; }
+.xmas-lights-wire { position: absolute; inset: 0 0 auto; height: 12px; width: 100%; }
+.xmas-lights-row { position: absolute; inset: 0; display: flex; gap: 0; padding-left: 14px; }
+.xmas-bulb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+.xmas-bulb svg { width: 8px; height: 12px; overflow: visible; }
+.xmas-bulb .xmas-bulb-glass { fill: var(--bulb); stroke: var(--xmas-wire); stroke-width: 1.5px; }
+.xmas-bulb .xmas-bulb-cap { fill: var(--xmas-wire); }
+/* The glow: a soft halo, strong on the dark page, a hint on the light one. */
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bulb) 75%, transparent), transparent);
+  opacity: calc(.25 + var(--xmas-glow) * .55);
+}
+.xmas-bulb:nth-child(5n + 1) { --bulb: #b7f14a; }
+.xmas-bulb:nth-child(5n + 2) { --bulb: #ff4b00; }
+.xmas-bulb:nth-child(5n + 3) { --bulb: #f4d035; }
+.xmas-bulb:nth-child(5n + 4) { --bulb: #d81a2a; }
+.xmas-bulb:nth-child(5n + 5) { --bulb: #6fc2ff; }
+/* Twinkling: each bulb dims now and then on its own beat, never all at once. */
+.xmas-bulb svg, .xmas-bulb::before { animation: xmas-twinkle var(--beat, 5.3s) steps(1, end) infinite; animation-delay: var(--lag, 0s); }
+.xmas-bulb:nth-child(2n) { --beat: 6.1s; --lag: -1.7s; }
+.xmas-bulb:nth-child(3n) { --beat: 4.7s; --lag: -3.1s; }
+.xmas-bulb:nth-child(7n) { --beat: 7.3s; --lag: -.9s; }
+.xmas-bulb:nth-child(4n + 1) { --lag: -2.4s; }
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  82% { opacity: 1; }
+  86% { opacity: .35; }
+  90% { opacity: 1; }
+}
+.xmas-bulb::before { animation-name: xmas-twinkle-glow; }
+@keyframes xmas-twinkle-glow {
+  0%, 100%, 82% { opacity: calc(.25 + var(--xmas-glow) * .55); }
+  86% { opacity: 0; }
+  90% { opacity: calc(.25 + var(--xmas-glow) * .55); }
+}
+
+/* --- Snow resting on the cards and the one primary button: a drift on the top edge, ink-outlined
+   like everything else on the slip (in the dark, a shade line, since the edge is already cream). --- */
+:root {
+  --xmas-drift-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 15'%3E%3Cpath d='M1 14C4 9 10 5 20 6C28 7 31 3 39 3C49 3 53 7 62 7C70 7 74 4 83 4C93 4 96 8 105 8C113 8 117 5 127 6C139 7 148 10 159 14Z' fill='%23fffdf7' stroke='%23111' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --xmas-drift-button: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 13'%3E%3Cpath d='M1 12C5 8 11 5 19 6C26 7 29 3 36 3C44 3 47 7 55 7C62 7 65 4 73 4C82 4 85 8 94 8C101 8 108 9 119 12Z' fill='%23fffdf7' stroke='%23111' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) {
+    --xmas-drift-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 15'%3E%3Cpath d='M1 14C4 9 10 5 20 6C28 7 31 3 39 3C49 3 53 7 62 7C70 7 74 4 83 4C93 4 96 8 105 8C113 8 117 5 127 6C139 7 148 10 159 14Z' fill='%23f2eee3' stroke='%238f8a7c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --xmas-drift-button: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 13'%3E%3Cpath d='M1 12C5 8 11 5 19 6C26 7 29 3 36 3C44 3 47 7 55 7C62 7 65 4 73 4C82 4 85 8 94 8C101 8 108 9 119 12Z' fill='%23f2eee3' stroke='%238f8a7c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+:root[data-scheme="dark"] {
+  --xmas-drift-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 15'%3E%3Cpath d='M1 14C4 9 10 5 20 6C28 7 31 3 39 3C49 3 53 7 62 7C70 7 74 4 83 4C93 4 96 8 105 8C113 8 117 5 127 6C139 7 148 10 159 14Z' fill='%23f2eee3' stroke='%238f8a7c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --xmas-drift-button: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 13'%3E%3Cpath d='M1 12C5 8 11 5 19 6C26 7 29 3 36 3C44 3 47 7 55 7C62 7 65 4 73 4C82 4 85 8 94 8C101 8 108 9 119 12Z' fill='%23f2eee3' stroke='%238f8a7c' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-festive="christmas"] .frame:not(dialog) { position: relative; }
+[data-festive="christmas"] .frame:not(dialog)::before,
+[data-festive="christmas"] .btn-primary::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--xmas-drift-card) no-repeat 0 0 / 100% 100%;
+}
+/* On the left of the top edge; long enough to read, never over the card's words. */
+[data-festive="christmas"] .frame:not(dialog)::before { top: -15px; left: 10px; width: min(160px, 46%); height: 15px; }
+[data-festive="christmas"] .btn-primary::before { background-image: var(--xmas-drift-button); top: -13px; right: 12px; width: min(120px, 40%); height: 13px; }
+
+/* --- The sleigh: across the top of the screen, dropping its load. --- */
+.xmas-sky { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.xmas-sleigh {
+  position: absolute;
+  top: 12vh;
+  left: 0;
+  width: 176px;
+  height: 58px;
+  translate: -200px 0;
+  animation: xmas-fly 3.4s cubic-bezier(.45, .05, .55, .95) forwards;
+}
+.xmas-sleigh svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes xmas-fly {
+  0% { translate: -200px 30px; rotate: -4deg; }
+  50% { translate: calc(50vw - 88px) 0; rotate: 0deg; }
+  100% { translate: calc(100vw + 40px) -40px; rotate: -6deg; }
+}
+.xmas-drop {
+  position: absolute;
+  top: calc(12vh + 40px);
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  animation: xmas-fall 1.5s cubic-bezier(.4, 0, 1, 1) forwards;
+}
+.xmas-drop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes xmas-fall {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  85% { opacity: 1; }
+  100% { opacity: 0; translate: var(--drift-x, 30px) 62vh; rotate: var(--spin, 160deg); }
+}
+.xmas-note {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+  animation: xmas-note 4.2s var(--ease-out) forwards;
+}
+@keyframes xmas-note {
+  0% { opacity: 0; translate: -50% 12px; }
+  10%, 85% { opacity: 1; translate: -50% 0; }
+  100% { opacity: 0; translate: -50% 0; }
+}
+
+/* --- Snow: a canvas behind the page's cards. --- */
+.xmas-snow { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* --- A calendar day's mark, in the tile's top-right corner. --- */
+.xmas-day-mark { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; pointer-events: none; }
+@media (min-width: 650px) { .xmas-day-mark { top: 4px; right: 4px; width: 13px; height: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb svg, .xmas-bulb::before, .xmas-hat[data-tapped], .xmas-hat[data-tapped] .xmas-pom { animation: none !important; }
+  .xmas-sleigh, .xmas-drop { display: none; }
+  .xmas-note { animation: fade-in .2s var(--ease-out) both; }
+  .xmas-snow { display: none; }
+}
+
+@media print {
+  .xmas-lights, .xmas-hat, .xmas-snow, .xmas-sky { display: none !important; }
+}
