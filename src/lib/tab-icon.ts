@@ -2,12 +2,10 @@ import type { Season } from './season/season';
 
 // The browser-tab icon follows the sun (see TabIcon). Next links the night icons itself, from
 // src/app/icon.svg and favicon.ico; the day twins, and every icon's seasonal twin wearing a hat (a Santa
-// hat at Christmas, a party hat at New Year), are drawn by scripts/brand-assets.mjs into public/. The
-// home-screen icon (apple-icon.png) only takes the hat: it has no day twin.
+// hat at Christmas, a party hat at New Year), are drawn by scripts/brand-assets.mjs into public/.
 const FILES: Record<string, { day?: string; christmas: string; newyear: string; dayChristmas?: string; dayNewyear?: string }> = {
   '/icon.svg': { day: '/icon-day.svg', christmas: '/icon-xmas.svg', newyear: '/icon-ny.svg', dayChristmas: '/icon-day-xmas.svg', dayNewyear: '/icon-day-ny.svg' },
   '/favicon.ico': { day: '/favicon-day.ico', christmas: '/favicon-xmas.ico', newyear: '/favicon-ny.ico', dayChristmas: '/favicon-day-xmas.ico', dayNewyear: '/favicon-day-ny.ico' },
-  '/apple-icon.png': { christmas: '/apple-icon-xmas.png', newyear: '/apple-icon-ny.png' },
 };
 
 function fileFor(path: string, day: boolean, season: Season | null): string | null {

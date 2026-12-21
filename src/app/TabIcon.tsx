@@ -11,15 +11,14 @@ import { festiveSeason, subscribeFestive } from '@/lib/season/season';
  * after mount, so the server render and hydration are untouched. A minute timer and visibilitychange
  * catch sunrise and sunset in a tab left open, after sleep, and in a throttled background tab; a head
  * observer puts the day icon back if React or Next re-renders a link. In development, `?sun=day|night`
- * forces it, for checking. While a seasonal edition's decorations are on, the tab icon and the
- * home-screen icon offered at "Add to home screen" wear its hat; the festive switch takes it off.
+ * forces it, for checking. While a seasonal edition's decorations are on, the tab icon wears a hat.
  */
 export function TabIcon() {
   useEffect(() => {
     const sync = () => {
       const forced = process.env.NODE_ENV === 'production' ? null : new URLSearchParams(location.search).get('sun');
       const day = forced ? forced === 'day' : isDaytimeInHyderabad(new Date());
-      const links = document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+      const links = document.head.querySelectorAll('link[rel="icon"]');
       applyTabIcon(links, day, festiveSeason() || null);
     };
     sync();

@@ -77,14 +77,14 @@ describe('applyTabIcon', () => {
     expect(links.map((l) => l.attrs.href)).toEqual(['/icon.svg?icon.3ro8ez-mpleoa.svg', '/favicon.ico?favicon.3595_lc422cm6.ico']);
   });
 
-  it('puts the hat on the home-screen icon in season, and never its day twin', () => {
-    const apple = link('/apple-icon.png?apple-icon.20bi0p1u0uulv.png');
-    expect(applyTabIcon([apple], true, null)).toBe(false);
-    applyTabIcon([apple], true, 'christmas');
-    expect(apple.attrs.href).toBe('/apple-icon-xmas.png');
-    applyTabIcon([apple], false, 'newyear');
-    expect(apple.attrs.href).toBe('/apple-icon-ny.png');
-    applyTabIcon([apple], true, null);
-    expect(apple.attrs.href).toBe('/apple-icon.png?apple-icon.20bi0p1u0uulv.png');
+  it('leaves the Apple touch icon unchanged through both seasons', () => {
+    const original = '/apple-icon.png?apple-icon.20bi0p1u0uulv.png';
+    const apple = link(original);
+    for (const season of ['christmas', 'newyear', null] as const) {
+      for (const day of [true, false]) {
+        expect(applyTabIcon([apple], day, season)).toBe(false);
+        expect(apple.attrs.href).toBe(original);
+      }
+    }
   });
 });

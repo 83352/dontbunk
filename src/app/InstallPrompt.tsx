@@ -64,14 +64,14 @@ function InstallOverlay({ platform, canPrompt, open, onInstall, onClose }: {
     if (!open && element.open) element.close();
   }, [open]);
 
-  // The icon the phone will put on the home screen: in season the manifest hands out the hatted one.
+  // iOS uses the original Apple touch icon year-round.
   const season = useSyncExternalStore(subscribeFestive, currentSeason, () => null);
 
   return (
     <dialog ref={dialog} aria-labelledby="install-prompt-title" onClose={onClose} className="fullscreen">
       <div className="mx-auto flex min-h-full w-full max-w-[360px] flex-col items-center justify-center px-6 py-8 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- the app icon at 96px; next/image adds nothing here */}
-        <img src={appIcon(season)} alt="" width={96} height={96} className="size-24 border border-edge" />
+        <img src={appIcon(platform === 'ios' ? null : season)} alt="" width={96} height={96} className="size-24 border border-edge" />
         <h2 id="install-prompt-title" className="mt-6 text-[24px] leading-[1.2] font-extrabold tracking-[-.015em]">Add dontbunk to your home screen</h2>
         <p className="mt-2 text-[15px] leading-[1.45] text-muted">It opens like an app, straight to your number.</p>
 

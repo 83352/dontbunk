@@ -2,9 +2,7 @@ import type { MetadataRoute } from 'next';
 import { currentIstDate } from '@/domain/schedule/calendar';
 import { seasonFor } from '@/lib/season/season';
 
-// Read per request, so the icons put on a hat for a seasonal edition (a Santa hat in December, a party
-// hat from 1 to 7 January, by the IST date) and take it off after. Only a phone that installs the app in
-// season gets the hatted icon; one already installed keeps the icon it was given.
+// Android and desktop browsers refresh seasonal icons on their own schedule.
 export const dynamic = 'force-dynamic';
 
 const SEASON_TAG = { christmas: '-xmas', newyear: '-ny' } as const;
