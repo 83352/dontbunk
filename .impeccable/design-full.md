@@ -68,33 +68,33 @@ typography:
     lineHeight: 1
     letterSpacing: "0.005em"
   section-title:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 800
     lineHeight: 1.15
     letterSpacing: "-0.01em"
   lead:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 700
     lineHeight: 1.3
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.5
   small:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "13.5px"
     fontWeight: 400
     lineHeight: 1.4
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "12.5px"
     fontWeight: 400
     lineHeight: 1.3
   micro:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 700
     lineHeight: 1
@@ -178,7 +178,7 @@ components:
 
 **Creative North Star: "The Printed Slip"**
 
-dontbunk is cream paper and black ink. The page is a warm cream ground (#f5f2e9) under an ink header bar; supporting blocks are thin-ruled paper slips; one block, the answer, is a heavy-bordered frame that lifts onto a hard offset shadow. Corners are square everywhere. Anton sets the numbers and the page title, Inter does all reading and pressing, and a mono face appears only for machine facts (the roll number example, the "Updated 4:05 pm from CampX" stamp).
+dontbunk is cream paper and black ink. The page is a warm cream ground (#f5f2e9) under an ink header bar; supporting blocks are thin-ruled paper slips; one block, the answer, is a heavy-bordered frame that lifts onto a hard offset shadow. Corners are square everywhere. Anton sets the numbers and the page title, Archivo does all reading and pressing, and a mono face appears only for machine facts (the roll number example, the "From CampX, Wed 23 Dec, 3:32 am" stamp).
 
 Density is phone-first: one column of at most 600px of content (632px with gutters), 16px gutters, blocks stacked with small gaps. The answer leads. When periods are unmarked, the questions frame leads instead and the result waits locked behind them. The voice is friendly student slang but the numbers are exact and never decorated.
 
@@ -186,7 +186,7 @@ A dark palette exists under `prefers-color-scheme: dark` (unless `<html data-sch
 
 **Key Characteristics:**
 - Two registers only: heavy frame (the answer) and 1px slip (everything else).
-- Anton for numbers and titles, Inter for reading and pressing, mono for machine facts.
+- Anton for numbers and titles, Archivo for reading and pressing, mono for machine facts.
 - Lime marks the student's budget and the safe tier; orange marks the one primary action.
 - Data colours keep one job each, and every one is also coded by shape or letter.
 - Motion is for what arrives after the page is up, never for first paint.
@@ -228,7 +228,7 @@ A cream-and-ink paper palette with two loud brand colours and a set of single-pu
 ## Typography
 
 **Display Font:** Anton (with Arial Narrow, sans-serif)
-**Body Font:** Inter (with system-ui, sans-serif)
+**Body Font:** Archivo (with system-ui, sans-serif)
 **Label/Mono Font:** JetBrains Mono (with ui-monospace)
 
 **Character:** A condensed poster face for the numbers that matter, set against a plain, heavy-weighted UI sans. Tabular numerals are on by default in the body; Anton has no tabular figures, so large numbers are sized from their own advance widths to stay on one line.
@@ -236,11 +236,11 @@ A cream-and-ink paper palette with two loud brand colours and a set of single-pu
 ### Hierarchy
 - **Hero** (Anton 400, 96px max, line-height 0.9): the result number, fitted down per card width so a wide figure like 71.23% still fits a small phone.
 - **H1** (Anton 400, 40px, 46px at 650px and up, 52px at 1024px and up, line-height 1): the sign-in question "Can I bunk?".
-- **Stat** (Anton 400, 30px, line-height 1): the four numbers under the result; shrinks together when one is a date.
-- **Section title** (Inter 800, 17px, 1.15, -0.01em): every block title ("Did you attend these?", "Subjects").
-- **Lead** (Inter 700, 17.5px beside the hero number, 17px on wide sign-in): the sentence that explains the number.
-- **Body** (Inter 400, 15px, 1.5): reading text. **Small** 13.5px, **caption** 12.5px, **meta** 12px: supporting notes and counts. 11px is the floor.
-- **Label** (Inter 700, 14px): form labels and buttons (primary 17px / 800, secondary 14px / 700).
+- **Stat** (Anton 400): the number that ends a ledger line under the result. The label sits left, a dotted leader (`leader`) runs between them; never a grid of tiles.
+- **Section title** (Archivo 800, 17px, 1.15, -0.01em): every block title ("Did you attend these?", "Subjects").
+- **Lead** (Archivo 700, 17.5px beside the hero number, 17px on wide sign-in): the sentence that explains the number.
+- **Body** (Archivo 400, 15px, 1.5): reading text. **Small** 13.5px, **caption** 12.5px, **meta** 12px: supporting notes and counts. 11px is the floor.
+- **Label** (Archivo 700, 14px): form labels and buttons (primary 17px / 800, secondary 14px / 700).
 - **Mono** (JetBrains Mono 500, 12px): the roll number example and the "Updated ... from CampX" stamp, only.
 
 ### Named Rules
@@ -278,7 +278,7 @@ Square corners everywhere (`border-radius: 0`): panels, buttons, inputs, checkbo
 ## Components
 
 ### Buttons
-- **Shape:** square (0px), Inter bold.
+- **Shape:** square (0px), Archivo bold.
 - **Primary:** orange fill, ink 3px border, 54px tall, full width, 17px / 800, hard shadow 4px. One per screen.
 - **Secondary:** paper fill, 2px ink border, 44px tall, 14px / 700; hover tints to Tile; a pressed choice (`aria-pressed`) fills with ink and paper text.
 - **Ink:** ink fill, paper text, 2px border: a confirming action.
@@ -291,7 +291,7 @@ Square corners everywhere (`border-radius: 0`): panels, buttons, inputs, checkbo
 - **Popover (pop):** paper, 2px border, 3px shadow.
 
 ### Inputs / Fields
-- **Style:** 48px tall, 2px ink border, Field White, 16px Inter 500, square, orange caret. A label above (14px bold) and, for the roll number, a mono hint.
+- **Style:** 48px tall, 2px ink border, Field White, 16px Archivo 500, square, orange caret. A label above (14px bold) and, for the roll number, a mono hint.
 - **Focus:** no outline and no shadow. **Error:** border turns Error Red, message below in 13px Error Red, a short shake on first appearance; form-level errors are an Error Tint strip with a cross icon.
 - **Checkbox:** 22px square, 2px ink border, fills lime with an ink check that springs in. "Keep me signed in" is ticked by default.
 
@@ -301,6 +301,12 @@ The site header is a 52px ink bar spanning edge to edge (and under a notch) with
 ### Calendar day tiles (signature)
 A 46px tile (56px at 650px and up) with the day number and a shape mark: Tile fill for a day with classes, slate for a holiday, teal for an exam, ochre for a working Saturday, ink fill with paper text for today, no tile and a Faint number for a day without college. A day with a period awaiting an answer gets a dashed 1.5px amber border and a "?". Days in other months drop to 42% opacity. A tappable day's hit area reaches halfway into each 4px gap, so a 42px tile on a 375px phone takes taps 46px wide. A tapped day opens its classes in a modal pop-up, never in the grid: a bottom sheet below 650px, a full-height panel sliding in from the right edge from 650px up. Its header row is the day's title ("Mon 30 Nov · 7 periods") with Close; below it a hairline-ruled list with Attended / Bunked (or Bunk) secondary-button choices. The open day keeps its ink outline in the grid.
 
+### The receipt (signature)
+The result card reads as a printed slip: colour band with the answer, a **ruler** printed along the band's foot (75% as a long tick, "now" as a pointer that slides when an answer changes), ledger lines with leaders, then a dashed tear line and the stamp (when CampX was read, Share, Refresh). The ruler's labels are kept on the card and never overlap. The sign-in page's example reuses the ruler and is always labelled "Example."
+
+### The day card
+A slip under the result. One or two tabs (Today, Tomorrow or the next day with classes), the answer as an Anton word ("Yes.", "No.", "Not now.") in green, amber or red ink, then one bold sentence of consequence and one muted line of facts.
+
 ### Questions and arrival (signature)
 Unmarked periods become a frame titled "Did you attend these?" with an "N of M answered" count. Answering the last one folds the frame into a one-line slip summary and the result lifts in; the blocks below glide to their new places (FLIP, transforms only, 420ms; a new block fades in after 240ms).
 
@@ -309,13 +315,14 @@ Unmarked periods become a frame titled "Did you attend these?" with an "N of M a
 - Arrival only: `animate-enter` (10px rise, 420ms) and `animate-lift` (560ms, flat to shadow) play only for blocks that mount after the page is up (`useArrivedLater`); first paint is shown as is. A result restored from saved answers only fades in (`animate-appear`, 180ms) with its final number. The result number counts up; the tier-filled top of the result card flashes once when an answer changes it.
 - Dialog panels move by transform only (never opacity); the scrim fades.
 - Reduced motion: slides, scales and loops are removed; arrivals become short fades, loading becomes a steady tint pulse, numbers land at once.
+- Touch: months and sheets follow the finger (`useDrag`), settle back if let go early, and a sheet let go of closes at the finger's speed.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** keep the heavy frame (3px border, 5px hard unblurred shadow) to the answer, the leading questions, dialogs and the error and 404 cards; make every supporting block a 1px slip.
 - **Do** use square corners (0px) on everything; only status and loading dots are round.
-- **Do** use Anton only for numbers, the sign-in title and the wordmark; Inter for everything else; mono only for machine facts.
+- **Do** use Anton only for numbers, the sign-in title and the wordmark; Archivo for everything else; mono only for machine facts.
 - **Do** use lime for the student's budget (safe tier, ticked box, wordmark accent) and orange for the single primary action.
 - **Do** pair every data colour with a shape or letter, and keep red for absence, Danger and errors.
 - **Do** take colours from the token palette and switch with `prefers-color-scheme`; verify new pairs at 4.5:1 for text and 3:1 for marks in both palettes.

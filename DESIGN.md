@@ -68,33 +68,33 @@ typography:
     lineHeight: 1
     letterSpacing: "0.005em"
   section-title:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 800
     lineHeight: 1.15
     letterSpacing: "-0.01em"
   lead:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 700
     lineHeight: 1.3
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.5
   small:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "13.5px"
     fontWeight: 400
     lineHeight: 1.4
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "12.5px"
     fontWeight: 400
     lineHeight: 1.3
   micro:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 700
     lineHeight: 1
@@ -177,7 +177,7 @@ components:
 <!-- impeccable:design-map -->
 Name: dontbunk
 Colors: primary: orange #ff4b00; secondary: tier-yellow #f4d035; tertiary: present #077a40; neutral: ground #f5f2e9; primary: lime #b7f14a; secondary: tier-orange #ff8c1a; secondary: tier-red #d81a2a (+13 more in the sidecar)
-Fonts: Anton (hero, h1, stat); Inter (section-title, lead, body, small, caption, micro); JetBrains Mono (mono)
+Fonts: Anton (hero, h1, stat); Archivo (section-title, lead, body, small, caption, micro); JetBrains Mono (mono)
 Type sizes: hero 96px, h1 40px, stat 30px, section-title 17px, lead 17px, body 15px, small 13.5px, caption 12.5px, micro 11px, mono 12px
 Spacing: gap-xs 4px, gap-sm 12px, pad-card 16px, pad-card-wide 20px, column-gutter 16px, column-gutter-wide 32px
 Radius: none 0px, dot 9999px
@@ -204,6 +204,6 @@ Don't:
 - Don't colour a holiday red or signal state by colour alone.
 - Don't play entrance motion on first-paint content, or let numbers jump while they count (size Anton numbers from their final text).
 - Don't go below 11px type.
-Components (11): Buttons, Navigation, Motion, Primary Button, Secondary Button, Text Input, Checkbox, Header Bar, Result Card, Slip, Calendar Day Tiles
+Components (13): The Receipt (ruler, ledger, stamp), The Day Card, Buttons, Navigation, Motion, Primary Button, Secondary Button, Text Input, Checkbox, Header Bar, Result Card, Slip, Calendar Day Tiles
 Map: src/app/Phrases.tsx
 Full: .impeccable/design-full.md (read a section when you need its detail)
