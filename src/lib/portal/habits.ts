@@ -36,7 +36,9 @@ export function bunkHabits(timetable: PortalTimetableSession[]): Habits | null {
   }
   if (missed < MIN_MISSED) return null;
   const list = [...weekdays].map(([weekday, counts]) => ({ weekday, ...counts })).sort((a, b) => ((a.weekday + 6) % 7) - ((b.weekday + 6) % 7));
-  const worst = list.reduce((most, day) => (day.missed / day.held > most.missed / most.held ? day : most));
+  // A weekday with few classes (one working Saturday) isn't a habit: only days with a fair share of the classes compete.
+  const busiest = Math.max(...list.map((day) => day.held));
+  const worst = list.filter((day) => day.held * 3 >= busiest).reduce((most, day) => (day.missed / day.held > most.missed / most.held ? day : most));
   const topSubject = [...subjects].map(([name, counts]) => ({ name, ...counts })).reduce((most, subject) => (subject.missed > most.missed ? subject : most));
   return { weekdays: list, worst, topSubject, missed, streak };
 }

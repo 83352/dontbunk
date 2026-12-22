@@ -248,7 +248,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
       ref={grid}
       // The inline check below adds data-kept-answers to this element before React reads it.
       suppressHydrationWarning
-      className={`grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:grid-rows-[repeat(var(--rows-before-last),auto)_1fr] lg:items-start lg:gap-x-8 ${arrived ? 'animate-enter' : ''} ${plannerOpen ? 'invisible -mt-3.5 h-0 overflow-hidden' : ''}`}
+      className={`grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:grid-rows-[repeat(var(--rows-before-last),auto)_1fr] lg:items-start lg:gap-x-8 ${arrived ? 'animate-enter' : ''} ${plannerOpen ? 'invisible relative -mt-3.5 h-0 overflow-hidden' : ''}`}
       style={{ '--rows-before-last': leftBlocks - 1, ...(arrived && { animationDelay: `${ARRIVAL_PAGE_MS}ms` }) } as CSSProperties}
     >
       {/* Runs as the page is parsed, before the blocks after it are drawn. React never runs it: it's gone once the page is interactive. */}

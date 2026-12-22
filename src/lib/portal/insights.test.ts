@@ -70,6 +70,13 @@ describe('bunkHabits', () => {
     expect(habits.missed).toBe(8);
     expect(habits.streak).toBe(10);
   });
+  it('does not call one bunked working Saturday a habit', () => {
+    const timetable = [
+      session('2026-09-07', 7, { attended: false }), session('2026-09-14', 7), session('2026-09-21', 7), session('2026-09-28', 7),
+      session('2026-09-12', 7, { attended: false }),
+    ].map((item) => ({ ...item, attended: item.attended ?? true }));
+    expect(bunkHabits(timetable)!.worst?.weekday).toBe(1);
+  });
   it('stays quiet until there is enough to call a habit', () => {
     expect(bunkHabits([session('2026-09-04', 4, { attended: false })])).toBeNull();
   });
