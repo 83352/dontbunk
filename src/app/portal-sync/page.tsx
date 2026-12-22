@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { SITE_UNDER_MAINTENANCE } from '@/lib/maintenance';
 import { PageShell } from '../PageShell';
 import type { PortalSyncState } from './actions';
@@ -12,6 +13,9 @@ export const maxDuration = 60;
 export default async function PortalSyncPage() {
   // The layout shows the maintenance notice instead; don't touch the portal behind it.
   if (SITE_UNDER_MAINTENANCE) return null;
+  // Always per visit: without secrets nothing below reads a cookie, and a build would freeze the page
+  // as it was then (no "Keep me signed in", an old clock).
+  await connection();
   const stored = await readStoredSession();
   // Whether the student chose "Keep me signed in". The `resume` action checks it properly and uses it; nothing here does.
   const remembered = await hasRememberedSignIn();
