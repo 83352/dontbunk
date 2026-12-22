@@ -18,6 +18,8 @@ export default async function PortalSyncPage() {
   let initialState: PortalSyncState = stored ? await loadSyncState(stored, [], true, { willSignBackIn: remembered }) : { status: 'idle' };
   // A page render can't store a new sign-in, so the page asks for it right after loading (see PortalSyncForm).
   if (remembered && (!stored || (initialState.status === 'error' && initialState.sessionExpired))) initialState = { status: 'resuming' };
+  // CampX is slow or down, not the sign-in: the page offers to try again instead of asking for the password.
+  else if (initialState.status === 'error' && !initialState.sessionExpired) initialState = { ...initialState, stillSignedIn: true };
 
   return (
     <PageShell>

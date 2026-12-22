@@ -92,7 +92,7 @@
 
   /* One job per face: Anton for the numbers and titles, Inter for reading and pressing, mono for machine facts. */
   --font-display: var(--font-anton), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   /* The type scale. 11px is the floor. */
@@ -168,6 +168,11 @@
   @keyframes status-ping {
     from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-present) 45%, transparent); }
     to { box-shadow: 0 0 0 7px transparent; }
+  }
+  /* Refresh: the arrow turns while CampX is read. */
+  --animate-turn: turn .9s linear infinite;
+  @keyframes turn {
+    to { rotate: 360deg; }
   }
   --animate-shake: shake .34s var(--ease-out);
   @keyframes shake {
@@ -467,6 +472,32 @@ details[open]::details-content { block-size: auto; }
   &:disabled { cursor: default; opacity: .35; }
 }
 
+/* One of two answers side by side, sharing the line between them. Its mark takes the place of some padding when it
+   appears, so the pair keeps its width. */
+@utility btn-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  width: 88px;
+  border: 1.5px solid var(--color-edge);
+  background-color: var(--color-panel);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color .16s var(--ease-out), color .16s var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not([aria-pressed="true"]) { background-color: var(--color-tile); }
+  }
+  &:active:not([aria-pressed="true"]) { background-color: var(--color-tile); }
+  &[aria-pressed="true"] { background-color: var(--color-ink); color: var(--color-panel); }
+}
+
 /* A confirming action: ink fill, paper text. */
 @utility btn-ink {
   display: inline-flex;
@@ -574,12 +605,18 @@ details[open]::details-content { block-size: auto; }
   box-shadow: 3px 3px 0 var(--color-shadow);
 }
 
+/* A receipt's dotted leader, from a line's label to its number. */
+@utility leader {
+  height: 2px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-ink) 42%, transparent) 1px, transparent 1.2px) 0 50% / 6px 2px repeat-x;
+}
+
 @utility section-title {
   font-family: var(--font-sans);
   font-size: 17px;
   font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
 }
 
 /* Inputs: on focus the field lifts onto the hard shadow (the same mark as the answer). */
@@ -699,6 +736,7 @@ input:user-invalid:not([data-managed-validation]) { border-color: var(--color-er
     --animate-tip: fade-in .12s var(--ease-out) both;
     --animate-draw: fade-in .16s var(--ease-out) both;
     --animate-press-pop: none;
+    --animate-turn: none;
     --animate-shake: none;
     --animate-status-ping: none;
   }

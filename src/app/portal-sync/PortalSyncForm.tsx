@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { actionFailureMessage } from '@/lib/action-errors';
 import { syncFromPortal, type PortalSyncState } from './actions';
@@ -9,7 +9,11 @@ import { MaintenanceNotice } from './MaintenanceNotice';
 import { ResumingNotice } from './ResumingNotice';
 import { SignedInBar } from './SignedInBar';
 import { SyncedResult } from './SyncedResult';
+import { TroubleCard } from './TroubleCard';
 import { PLANNER_VIEW } from '../planner/view';
+
+/** A read older than this is refreshed when the page is looked at again. */
+const STALE_AFTER_MS = 15 * 60_000;
 
 /**
  * Signs in once with portal credentials (the page then keeps you signed in, so
@@ -21,14 +25,35 @@ export function PortalSyncForm({ initialState, canRemember }: {
   /** Whether "Keep me signed in" can be offered (REMEMBER_SECRET is set). */
   canRemember: boolean;
 }) {
+  const [refreshIssue, setRefreshIssue] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [state, formAction, pending] = useActionState(async (previous: PortalSyncState, formData: FormData): Promise<PortalSyncState> => {
     // A failed call (a tab from before a deploy, a dropped connection) becomes a message on the form instead of the error page.
+    // A refresh that fails keeps the result it was refreshing, with a word on why.
+    const isRefresh = formData.get('intent') === 'refresh';
+    const keep = (message: string): PortalSyncState => {
+      if (previous.status === 'success') {
+        setRefreshIssue(message);
+        return previous;
+      }
+      return { status: 'error', message, stillSignedIn: isRefresh };
+    };
     try {
-      return await syncFromPortal(previous, formData);
+      setRefreshIssue(null);
+      const next = await syncFromPortal(previous, formData);
+      return isRefresh && next.status === 'error' && next.stillSignedIn ? keep(next.message) : next;
     } catch (error) {
-      return { status: 'error', message: actionFailureMessage(error) };
+      return keep(actionFailureMessage(error));
+    } finally {
+      if (isRefresh) setRefreshing(false);
     }
   }, initialState);
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    const formData = new FormData();
+    formData.set('intent', 'refresh');
+    startTransition(() => formAction(formData));
+  }, [formAction]);
   // Raised by something loaded later (the subjects list). Tied to the state it
   // happened in, so signing in again (a new state) clears it.
   const [lateIssue, setLateIssue] = useState<{ during: PortalSyncState; kind: 'no-cookie' | 'rejected' | 'maintenance' } | null>(null);
@@ -83,9 +108,26 @@ export function PortalSyncForm({ initialState, canRemember }: {
     startTransition(() => formAction(formData));
   }, [state, formAction]);
 
+  // An app left open overnight (or in another tab) shows an old read: when it's looked at again, read CampX once more.
+  const readAt = state.status === 'success' && state.kept && !late ? state.data.fetchedAt : null;
+  useEffect(() => {
+    if (readAt === null) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - readAt > STALE_AFTER_MS) refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
+    };
+  }, [readAt, refresh]);
+
   if (state.status === 'resuming') return <ResumingNotice />;
 
   if (state.status === 'maintenance' || late === 'maintenance') return <MaintenanceNotice />;
+
+  if (state.status === 'error' && state.stillSignedIn) return <TroubleCard message={state.message} onRetry={refresh} retrying={pending} />;
 
   if (state.status !== 'success' || late) {
     const error = late === 'rejected' ? 'CampX ended your session. Sign in again.'
@@ -100,7 +142,7 @@ export function PortalSyncForm({ initialState, canRemember }: {
         semester={state.data.currentSemNo}
         rollNumber={state.rollNumber}
         formAction={formAction}
-        pending={pending}
+        pending={pending && !refreshing}
         planner={{ screen: screenOpen, onOpen: openPlanner, onBack: closePlanner, alert: planAlert }}
       />
       <SyncedResult
@@ -109,6 +151,9 @@ export function PortalSyncForm({ initialState, canRemember }: {
         overrides={state.overrides}
         subjectsAvailable={state.kept}
         serverNow={state.serverNow}
+        onRefresh={state.kept ? refresh : undefined}
+        refreshing={refreshing}
+        refreshIssue={refreshIssue}
         onLateIssue={(kind) => setLateIssue({ during: state, kind })}
         rollNumber={state.rollNumber}
         plannerOpen={screenOpen}

@@ -6,7 +6,7 @@ import { InstallPrompt } from '@/app/InstallPrompt';
 import { PageShell } from '@/app/PageShell';
 import { PortalSyncForm } from '@/app/portal-sync/PortalSyncForm';
 import { ResumingNotice } from '@/app/portal-sync/ResumingNotice';
-import { Arrive, DevTools, ErrorPreview, SeedAnswers, SeedPlans, SubjectsPreview } from './client';
+import { Arrive, DevTools, ErrorPreview, SeedAnswers, SeedLast, SeedPlans, SubjectsPreview } from './client';
 import { PLANNER_VIEW } from '@/app/planner/view';
 import { buildScenario, PLANNER_STATES, SCENARIOS, type Scenario } from './fixtures';
 
@@ -57,11 +57,12 @@ export default async function StatesPage({ searchParams }: PageProps<'/dev/state
   if (scenario === 'error') return <>{tools}<ErrorPreview /></>;
   if (scenario === 'resuming') return <PageShell>{tools}<ResumingNotice /></PageShell>;
 
-  const { state, answers, plans, subjects, install } = buildScenario(scenario);
+  const { state, answers, plans, subjects, install, last } = buildScenario(scenario);
   return (
     <PageShell>
       {tools}
       {answers !== undefined && <SeedAnswers answers={answers} />}
+      {last && <SeedLast last={last} />}
       {plans !== undefined && <SeedPlans plans={plans} />}
       {subjects
         ? <SubjectsPreview phase={subjects.phase} available={subjects.available} subjects={subjects.subjects} />

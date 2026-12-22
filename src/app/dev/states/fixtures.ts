@@ -63,7 +63,10 @@ export const SCENARIOS = {
   'signin-error': 'Sign in, wrong password',
   'signin-notice': 'Sign in, just logged out',
   resuming: 'Signing back in',
+  trouble: 'CampX not answering, still signed in',
   budget: 'Result: safe (lime)',
+  today: 'Result, with classes left today',
+  dip: 'Result: just above 75%, a day off dips under',
   careful: 'Result: careful (yellow)',
   recovery: 'Result: get back to 75% (orange)',
   unreachable: 'Result: best you can finish (red)',
@@ -113,6 +116,7 @@ const RECOVERY: Habits = { absent: 0.27, afternoon: 0.3 };
 const HABITS: Partial<Record<Scenario, Habits>> = {
   careful: CAREFUL,
   recovery: RECOVERY,
+  dip: { absent: 0.155, afternoon: 0.21 },
   unreachable: { absent: 0.46, afternoon: 0.3 },
   'plan-under': RECOVERY,
 };
@@ -124,6 +128,8 @@ export type ScenarioData = {
   /** A saved plan, as plans.ts serializes it, to put in localStorage the same way. */
   plans?: string | null;
   subjects?: { phase: SubjectsPhase; available: boolean; subjects: PortalSubjectAttendance[] };
+  /** The last result kept on this device, for the screens shown when CampX is down. */
+  last?: Record<string, unknown>;
   install?: InstallPlatform | 'android-steps';
 };
 
@@ -134,6 +140,7 @@ export function buildScenario(scenario: Scenario): ScenarioData {
   if (scenario === 'signin-notice') return { state: { status: 'idle', notice: 'You’re logged out. Your saved answers were cleared from this device.' } };
   // The footer link needs a phone's user agent; startInstallWatch takes `install=android|ios` from the address in development.
   if (scenario === 'install-footer') return { state: { status: 'idle' } };
+  if (scenario === 'trouble') return { state: { status: 'error', message: 'CampX is taking too long to answer right now. Try again in a minute.', stillSignedIn: true }, last: { v: 1, mode: 'budget', headline: 81, currentPercentage: 82.32, fetchedAt: Date.now() - 20 * 3_600_000 } };
   if (scenario === 'maintenance') return { state: { status: 'maintenance' } };
 
   const now = Date.now();
@@ -200,6 +207,17 @@ export function buildScenario(scenario: Scenario): ScenarioData {
         attended,
       });
     }
+  }
+  // Today, whatever the hour or the weekday: two classes marked and three to come (they end at 23:59, so they stay open).
+  if (scenario === 'today') {
+    const usual = timetable.filter((s) => s.date === today);
+    for (const s of usual) timetable.splice(timetable.indexOf(s), 1);
+    const at = timetable.findIndex((s) => s.date > today);
+    timetable.splice(at, 0, ...WEEK[1].map(([key, first, length], index) => ({
+      date: today, day: DAY_NAMES[weekday(today)], fromTime: PERIOD_TIMES[first - 1][0], toTime: index < 2 ? '00:01:00' : '23:59:00',
+      periods: Array.from({ length }, (_, offset) => first + offset), subjectName: SUBJECTS[key].name, subjectCode: SUBJECTS[key].code,
+      facultyNames: [SUBJECTS[key].faculty], groupName: null, isSuspended: false, completed: index < 2, attended: index < 2 ? true : null,
+    })));
   }
   // The portal hasn't marked the last class day's afternoon yet.
   if (unmarked) {

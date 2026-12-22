@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { clearSavedAnswers } from '@/lib/portal/saved-answers';
 import { useArrivedLater } from '@/lib/use-arrived-later';
+import { DotPulse } from '../DotPulse';
 import { CalendarIcon, ChevronLeftIcon } from '../icons';
 
 export type PlannerEntry = {
@@ -79,7 +80,7 @@ export function SignedInBar({ semester, rollNumber, formAction, pending, planner
               onClick={() => clearSavedAnswers()}
               className="btn-ink"
             >
-              {pending ? <>Logging out<i aria-hidden="true" className="inline-flex gap-1"><i className="dot-pulse" /><i className="dot-pulse" style={{ animationDelay: '.15s' }} /><i className="dot-pulse" style={{ animationDelay: '.3s' }} /></i></> : 'Log out'}
+              {pending ? <>Logging out<DotPulse /></> : 'Log out'}
             </button>
           </div>
         </div>

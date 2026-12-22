@@ -11,6 +11,13 @@ import { answerKey, type Answer, type SavedAnswers } from '@/lib/portal/saved-an
 /** "1 period", "3 periods"; pass the plural when it isn't just an added s ("classes"). */
 const plural = (count: number, word: string, many = `${word}s`) => `${count} ${count === 1 ? word : many}`;
 
+/** The sessions of each day, days in the order given. (Not Map.groupBy: phones on iOS 17.3 and older don't have it.) */
+function byDay(sessions: PortalTimetableSession[]): [string, PortalTimetableSession[]][] {
+  const days = new Map<string, PortalTimetableSession[]>();
+  for (const session of sessions) days.set(session.date, [...(days.get(session.date) ?? []), session]);
+  return [...days];
+}
+
 /**
  * The required "did you attend?" questions for periods the portal hasn't
  * graded yet. The result stays locked until every one is answered; once they
@@ -22,8 +29,8 @@ export function UngradedList({ sessions, periodCount, answers, onAnswer, onAtten
   periodCount: number;
   answers: SavedAnswers;
   onAnswer: (session: PortalTimetableSession, answer: Answer) => void;
-  /** Marks every unanswered one as attended. */
-  onAttendedAll: () => void;
+  /** Marks every unanswered one of these as attended. */
+  onAttendedAll: (sessions: PortalTimetableSession[]) => void;
   /** Before saved answers are read (see SyncedResult): draws the questions and the summary both, for the page's inline check to pick one. */
   keptCheck?: boolean;
 }) {
@@ -49,6 +56,8 @@ export function UngradedList({ sessions, periodCount, answers, onAnswer, onAtten
   }, [editing]);
   const what = periodCount === sessions.length ? plural(sessions.length, 'period') : `${plural(periodCount, 'period')} in ${plural(sessions.length, 'class', 'classes')}`;
 
+  const days = byDay(sessions);
+
   const answeredView = complete && !editing;
   return (
     <>
@@ -64,20 +73,37 @@ export function UngradedList({ sessions, periodCount, answers, onAnswer, onAtten
             <span className={`text-meta font-semibold ${complete ? 'text-present' : 'text-muted'}`}>{answered} of {sessions.length} answered</span>
           </div>
           <p className="mt-1.5 text-small text-muted">
-            The portal hasn&rsquo;t marked {what} yet. Answer to unlock your result. Answers stay on this device.
+            CampX hasn&rsquo;t marked {what} yet. Answer to unlock your result.
           </p>
           {!complete && sessions.length > 1 && (
-            <button type="button" onClick={onAttendedAll} className="btn-secondary mt-3.5 phone:self-start">
-              I attended {answered === 0 ? 'all of these' : 'the rest'}
+            <button type="button" onClick={() => onAttendedAll(sessions)} className="btn-ink mt-3.5 phone:self-start">
+              I attended {answered === 0 ? (sessions.length === 2 ? 'both' : `all ${sessions.length}`) : 'the rest'}
             </button>
           )}
-          <div className="mt-3.5 divide-y divide-rule border-t border-rule">
-            {sessions.map((session) => (
-              <UngradedRow key={answerKey(session)} session={session} value={answers[answerKey(session)] ?? null} onChange={(answer) => onAnswer(session, answer)} />
-            ))}
-          </div>
+          {days.map(([date, ofDay]) => {
+            const open = ofDay.filter((session) => !answers[answerKey(session)]).length;
+            return (
+              <section key={date} aria-label={formatWeekdayDay(date)} className="mt-4">
+                <div className="flex min-h-8 items-center justify-between gap-3 border-b border-edge pb-1.5">
+                  <h3 className="text-[14px] leading-none font-bold">
+                    {formatWeekdayDay(date)}
+                    {ofDay[0].synthetic && <span className="font-normal text-muted"> · not on CampX yet</span>}
+                  </h3>
+                  {/* Only where it says something the button above doesn't: more than one day, more than one class. */}
+                  {days.length > 1 && ofDay.length > 1 && open > 0 && (
+                    <button type="button" onClick={() => onAttendedAll(ofDay)} className="btn-quiet -my-2 shrink-0">Attended {open === ofDay.length ? 'all day' : 'the rest'}</button>
+                  )}
+                </div>
+                <div className="divide-y divide-rule">
+                  {ofDay.map((session) => (
+                    <UngradedRow key={answerKey(session)} session={session} value={answers[answerKey(session)] ?? null} onChange={(answer) => onAnswer(session, answer)} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
           {complete && (
-            <button type="button" onClick={() => toggle(false)} className="btn-ink mt-1 phone:self-start" aria-expanded>Done</button>
+            <button type="button" onClick={() => toggle(false)} className="btn-ink mt-3 phone:self-start" aria-expanded>Done</button>
           )}
         </section>
       )}
@@ -95,7 +121,7 @@ function AnsweredSummary({ what, buttonRef, onChange, untilRead }: { what: strin
     <section data-until-read={untilRead} className={`slip flex items-start gap-2 p-3 text-small leading-[1.35] ${arrived ? 'animate-enter' : ''}`}>
       <CheckIcon size={16} className="mt-px flex-none text-present" />
       <p className="min-w-0">
-        Answered <strong className="font-bold">{what}</strong> the portal hasn&rsquo;t marked.{' '}
+        Answered <strong className="font-bold">{what}</strong> CampX hasn&rsquo;t marked.{' '}
         {/* Ends the sentence, so the summary stays one line on wide screens and two on a phone. The ::after makes the tap target 44px tall. */}
         <button ref={buttonRef} type="button" onClick={onChange} className="btn-quiet relative inline min-h-0 [font-size:inherit] leading-[inherit] whitespace-nowrap after:absolute after:-inset-x-1 after:-inset-y-[13px] after:content-['']" aria-expanded={false}>
           Change answers
@@ -105,33 +131,24 @@ function AnsweredSummary({ what, buttonRef, onChange, untilRead }: { what: strin
   );
 }
 
+/** One class: its time and name, and the two answers beside it. Pressed fills with ink and shows its mark. */
 function UngradedRow({ session, value, onChange }: { session: PortalTimetableSession; value: Answer | null; onChange: (answer: Answer) => void }) {
   const periods = session.periods.length;
+  const choice = 'btn-choice relative -ml-px first:ml-0';
   return (
-    <div className="grid gap-2.5 py-3 phone:grid-cols-[minmax(0,1fr)_auto] phone:items-center phone:gap-4">
+    <div className="flex items-center justify-between gap-3 py-2.5">
       <div className="min-w-0">
-        <p className="text-body leading-[1.3] font-bold">{session.subjectName}</p>
-        <p className="mt-0.5 text-small text-muted">
-          <Phrases parts={[formatWeekdayDay(session.date), session.fromTime.slice(0, 5), periods > 1 && `${periods} periods`, session.synthetic && 'not on the portal yet']} />
+        <p className="text-[14.5px] leading-[1.25] font-bold">{session.subjectName}</p>
+        <p className="mt-0.5 text-small leading-[1.3] text-muted">
+          <Phrases parts={[session.fromTime.slice(0, 5), periods > 1 && `${periods} periods`]} />
         </p>
       </div>
-      {/* Pressed fills with ink; its mark appears only while pressed: the check draws in, the half circle gives a small bounce. */}
-      <div role="group" aria-label={`Did you attend ${session.subjectName} on ${formatWeekdayDay(session.date)}?`} className="flex gap-2">
-        <button
-          type="button"
-          aria-pressed={value === 'attended'}
-          onClick={() => onChange('attended')}
-          className="btn-secondary flex-1 phone:w-[124px] phone:flex-none"
-        >
-          {value === 'attended' && <CheckIcon size={14} className="animate-draw" />}Attended
+      <div role="group" aria-label={`Did you attend ${session.subjectName} on ${formatWeekdayDay(session.date)}?`} className="flex shrink-0">
+        <button type="button" aria-pressed={value === 'attended'} onClick={() => onChange('attended')} className={choice}>
+          {value === 'attended' && <CheckIcon size={13} className="animate-draw" />}Attended
         </button>
-        <button
-          type="button"
-          aria-pressed={value === 'bunked'}
-          onClick={() => onChange('bunked')}
-          className="btn-secondary flex-1 phone:w-[124px] phone:flex-none"
-        >
-          {value === 'bunked' && <HalfIcon size={14} className="animate-press-pop" />}Bunked
+        <button type="button" aria-pressed={value === 'bunked'} onClick={() => onChange('bunked')} className={choice}>
+          {value === 'bunked' && <HalfIcon size={13} className="animate-press-pop" />}Bunked
         </button>
       </div>
     </div>

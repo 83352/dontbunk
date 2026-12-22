@@ -47,6 +47,8 @@ export const ChevronRightIcon = (props: IconProps) => <Icon {...props}><path d="
 export const ChevronDownIcon = (props: IconProps) => <Icon {...props}><path d="M3 6l5 5 5-5" /></Icon>;
 /** The planner: a calendar page with its two rings. */
 export const CalendarIcon = (props: IconProps) => <Icon {...props}><path d="M2.5 3.5h11v10h-11zM2.5 7h11M5.5 1.5v3M10.5 1.5v3" /></Icon>;
+/** Read CampX again: an open circle with its arrowhead. */
+export const RefreshIcon = (props: IconProps) => <Icon {...props}><path d="M13 8a5 5 0 1 1-1.6-3.7M11.8 1.6v3h-3" /></Icon>;
 export const HelpIcon = (props: IconProps) => (
   <Icon {...props}>
     <circle cx="8" cy="8" r="6.75" />

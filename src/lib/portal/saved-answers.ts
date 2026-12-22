@@ -8,7 +8,10 @@ export type Answer = 'attended' | 'bunked';
 export type SavedAnswers = Record<string, Answer>;
 
 const ANSWERS_KEY = 'dontbunk.portal.answers';
-const TARGET_KEY = 'dontbunk.portal.target';
+/** Written by older versions, never read now; log-out still removes it. */
+const OLD_TARGET_KEY = 'dontbunk.portal.target';
+/** The last result shown, for when CampX or the connection is down (last-result.ts). */
+const LAST_KEY = 'dontbunk.portal.last';
 /** Classes the student plans to bunk, by answerKey, planned from the calendar. */
 const PLANS_KEY = 'dontbunk.portal.plans';
 
@@ -82,7 +85,7 @@ export function keptAnswersScript(keys: string[]): string {
 }
 
 export const readRawAnswers = () => read(ANSWERS_KEY);
-export const readRawTarget = () => read(TARGET_KEY);
+export const readRawLast = () => read(LAST_KEY);
 export const readRawPlans = () => read(PLANS_KEY);
 
 /** Stores the student’s plan as plans.ts serializes it, or removes it (null). */
@@ -101,13 +104,14 @@ export function saveAnswer(key: string, answer: Answer, currentKeys: string[]): 
   write(ANSWERS_KEY, JSON.stringify(pruneAnswers(merged, currentKeys)));
 }
 
-export function saveTarget(target: string): void {
-  write(TARGET_KEY, target);
+export function writeRawLast(value: string): void {
+  write(LAST_KEY, value);
 }
 
-/** Called on log out so nothing about the student is left behind on a shared device: answers, target and plans. */
+/** Called on log out so nothing about the student is left behind on a shared device: answers, plans and the last result. */
 export function clearSavedAnswers(): void {
   write(ANSWERS_KEY, null);
-  write(TARGET_KEY, null);
+  write(OLD_TARGET_KEY, null);
+  write(LAST_KEY, null);
   write(PLANS_KEY, null);
 }

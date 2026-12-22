@@ -51,13 +51,13 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-import { Anton, Inter, JetBrains_Mono } from 'next/font/google';
+import { Anton, Archivo, JetBrains_Mono } from 'next/font/google';
 
 // next/font exposes each face under its own variable; tokens.css maps them onto
 // the --font-display / --font-sans / --font-mono theme keys the utilities use.
 // Mono is only for small machine facts (the roll number, the stamp), so it isn't preloaded.
 const fontDisplay = Anton({ subsets: ['latin'], weight: '400', variable: '--font-anton' });
-const fontSans = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const fontSans = Archivo({ subsets: ['latin'], variable: '--font-archivo' });
 const fontMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', preload: false });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

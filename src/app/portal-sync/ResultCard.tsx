@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 import type { AttendanceResult } from '@/domain/attendance/types';
-import { formatWeekdayDay } from '@/lib/format-date';
+import { formatWeekdayDay, istStamp } from '@/lib/format-date';
 import { useArrivedLater } from '@/lib/use-arrived-later';
 import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
-import { Phrases } from '../Phrases';
+import { RefreshIcon } from '../icons';
 import type { Tier } from './result-tier';
 import { FestiveVerdict } from '../christmas/FestiveVerdict';
 import { NewYearVerdict } from '../new-year/NewYear';
@@ -39,12 +39,6 @@ export function fitDisplaySize(text: string, maxPx: number, insetPx: number): st
   return `min(${maxPx}px, calc((100cqi - ${insetPx}px) / ${(ems * 1.04).toFixed(3)}))`;
 }
 
-/**
- * Stat values when one of them is a date. The widest date ("Mon 20 May") is about 4.95em of Anton,
- * so all four values shrink together, just enough to keep it on one line in half the card on a small phone.
- */
-const STAT_VALUE_WITH_DATE = 'text-[length:min(30px,calc((100cqi_-_46px)/10.3))] leading-none';
-
 /** Explains the days-you-can-miss range in terms of this student's own remaining timetable. */
 function daysRangeTip(result: AttendanceResult): string {
   const { min, max } = result.fullDaysRange;
@@ -58,23 +52,20 @@ function daysRangeTip(result: AttendanceResult): string {
   return `Longest day: ${WEEKDAY_NAMES[longest.weekday]} (${longest.periods} periods). Shortest: ${WEEKDAY_NAMES[shortest.weekday]} (${shortest.periods}). Skip your longest days and ${result.maximumBunks} bunks cover ${min} ${min === 1 ? 'day' : 'days'}; skip your shortest and they cover ${max}. Exam days aren't counted.`;
 }
 
-/** "Updated 4:05 pm" in IST, worked out by hand so the server and the browser print the same thing. */
-function istClock(ms: number): string {
-  const ist = new Date(ms + 330 * 60_000);
-  const hours = ist.getUTCHours();
-  const minutes = String(ist.getUTCMinutes()).padStart(2, '0');
-  return `${hours % 12 || 12}:${minutes} ${hours < 12 ? 'am' : 'pm'}`;
-}
-
 /** How long after the card starts coming in its numbers start counting: once it's mostly visible. */
 const COUNT_AFTER_LIFT_MS = 140;
 
 /** The headline answer plus the numbers behind it. Everything is measured against 75%, the college minimum. */
-export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restored = false }: {
+export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = false, refreshIssue = null, arrivalDelayMs = 0, restored = false }: {
   result: AttendanceResult;
   tier: Tier;
   /** When CampX was read, for the "Updated" stamp. */
   fetchedAt: number;
+  /** Reads CampX again; without it (a sign-in that wasn't kept) the stamp is plain text. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  /** Why the last refresh failed, if it did. */
+  refreshIssue?: string | null;
   /** When the whole page arrives with it (a sign-in), how long the card waits so it lifts in after the page around it. */
   arrivalDelayMs?: number;
   /** Read on load from answers saved on an earlier visit, not unlocked by an answer just given. */
@@ -96,17 +87,15 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
   const { min, max } = result.fullDaysRange;
   const backBy = recovery.completesOn ? formatWeekdayDay(recovery.completesOn) : null;
   const days = recovery.minimumCollegeDays ?? 0;
-  // A date doesn't fit a quarter of the card at full size, so with one the stats stay two by two.
-  const dateValue = mode === 'recovery' && backBy !== null;
 
   const title = mode === 'unreachable' ? 'Best you can finish' : mode === 'recovery' ? `Get back to ${target}%` : 'Your bunk budget';
   const shown = mode === 'unreachable' ? `${shownHeadline.toFixed(2)}%` : String(Math.round(shownHeadline));
   const finalHeadline = mode === 'unreachable' ? `${headline.toFixed(2)}%` : String(headline);
   const explanation = mode === 'unreachable'
-    ? <>{target}% is out of reach this semester. Attend every period left and you finish at {recovery.bestAchievablePercentage.toFixed(2)}%.</>
+    ? <>{target}% is out of reach this semester. This is where you finish if you attend every period left.</>
     : mode === 'recovery'
-      ? <>periods in a row to get back to {target}%{backBy ? <> &middot; that&rsquo;s {days} college {days === 1 ? 'day' : 'days'}, back by {backBy}</> : null}</>
-      : <>periods you can bunk and still finish at {result.finalPercentageAtMaximumBunks.toFixed(2)}%</>;
+      ? <>{headline === 1 ? 'period' : 'periods in a row'} to get back to {target}%</>
+      : <>{headline === 1 ? 'period' : 'periods'} you can bunk and still finish at {result.finalPercentageAtMaximumBunks.toFixed(2)}%</>;
   const standing = result.heldPeriods === 0 ? 'Nothing is marked yet.' : `You're at ${result.currentPercentage.toFixed(2)}% now.`;
   // One plain sentence for screen readers, with the final numbers rather than the counting-up ones.
   const spoken = mode === 'unreachable'
@@ -114,7 +103,6 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
     : mode === 'recovery'
       ? `Attend ${headline} periods in a row to get back to ${target}%${backBy ? `, back by ${backBy}` : ''}. ${standing}`
       : `You can bunk ${headline} periods and still finish at ${result.finalPercentageAtMaximumBunks.toFixed(2)}%. ${standing}`;
-  const valueClass = dateValue ? STAT_VALUE_WITH_DATE : undefined;
   // The band glows when an answer changes the result under it, never when the card first shows:
   // on page load nothing has changed, and on arrival the lift already carries the moment.
   const bandKey = `${tier}-${headline}`;
@@ -140,7 +128,7 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
           <span className="shrink-0 text-[15px] leading-none font-extrabold tracking-[-.005em]">{TIER_LABELS[tier]}</span>
         </div>
         {/* Muted grey would fail on the red fill, so the lines under the number keep the tier's ink and differ by size and weight. */}
-        <div className="px-4 pt-3.5 pb-[18px]">
+        <div className="px-4 pt-3.5 pb-4">
           {/* The number and its sentence read as one statement; a wide number ("71.23%") puts the sentence underneath. */}
           <div className="flex flex-wrap items-baseline-last gap-x-3.5 gap-y-1">
             {/* Sized from the final number, so a wide one still fits a small phone and nothing jumps while it counts. */}
@@ -154,46 +142,40 @@ export function ResultCard({ result, tier, fetchedAt, arrivalDelayMs = 0, restor
             {/* Kept to two or three short lines on a wide card, so it still reads as one statement with the number. */}
             <p aria-hidden="true" className="max-w-[21em] flex-[1_1_150px] text-[17.5px] leading-[1.28] font-bold tracking-[-.01em] text-balance">{explanation}</p>
           </div>
-          <p className="mt-3.5 text-[14px] leading-[1.4]">
-            <Phrases parts={[result.heldPeriods === 0 ? <>Nothing marked yet</> : <>You&rsquo;re at <strong className="font-bold">{result.currentPercentage.toFixed(2)}%</strong> now</>, `${target}% needed`]} />
-          </p>
-          <p className="mt-[5px] font-mono text-[12px] leading-[1.4] font-medium">Updated {istClock(fetchedAt)} from CampX</p>
           <FestiveVerdict mode={mode} tier={tier} />
           <NewYearVerdict mode={mode} tier={tier} />
         </div>
+        <Ruler current={result.heldPeriods === 0 ? null : result.currentPercentage} target={target} />
       </div>
-      <dl className={`grid grid-cols-2 gap-x-3.5 gap-y-4 border-t border-edge px-4 pt-3.5 pb-4 ${dateValue ? '' : '@[560px]:grid-cols-4'}`}>
-        <Stat label="Held so far" value={<Count value={result.heldPeriods} count={count} />} note={`${result.attendedPeriods} attended`} valueClass={valueClass} />
-        <Stat
-          label="Periods left"
-          value={<Count value={result.regularRemainingPeriods} count={count} />}
-          note={result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam periods` : `${result.teachingWeeks} teaching weeks`}
-          valueClass={valueClass}
-        />
+      {/* The receipt: what you can do with it first, then the counts it comes from. */}
+      <dl className="grid gap-x-8 border-t-2 border-edge px-4 py-1.5 @[560px]:grid-cols-2">
         {mode === 'budget' && (
           <>
-            <Stat
+            <Line
               label="Full days off"
               value={min === max ? <Count value={min} count={count} /> : <><Count value={min} count={count} /><span className="rng">–</span><Count value={max} count={count} /></>}
-              note="left to take"
               tip={<InfoTip label="How full days off is worked out">{daysRangeTip(result)}</InfoTip>}
             />
-            <Stat label="Bunks per week" value={<Count value={result.periodsPerWeek} decimals={1} count={count} />} note="on average" />
+            <Line label="Bunks a week" note="on average" value={<Count value={result.periodsPerWeek} decimals={1} count={count} />} />
           </>
         )}
         {mode === 'recovery' && (
           <>
-            <Stat label={`Back at ${target}% by`} value={backBy ?? '—'} note={`${days} college ${days === 1 ? 'day' : 'days'} in a row`} valueClass={valueClass} />
-            <Stat label="Attend all, finish at" value={<><Count value={recovery.bestAchievablePercentage} decimals={2} count={count} />%</>} note="if you miss nothing" valueClass={valueClass} />
+            <Line label={`Back at ${target}%`} note={`${days} college ${days === 1 ? 'day' : 'days'}`} value={backBy ?? '—'} />
+            <Line label="Attend all, finish at" value={<><Count value={recovery.bestAchievablePercentage} decimals={2} count={count} />%</>} />
           </>
         )}
         {mode === 'unreachable' && (
-          <>
-            <Stat label="Best finish" value={<><Count value={recovery.bestAchievablePercentage} decimals={2} count={count} />%</>} note="attending every period" />
-            <Stat label={`Short of ${target}%`} value={<Count value={Math.max(0, target - recovery.bestAchievablePercentage)} decimals={2} count={count} />} note="percentage points" />
-          </>
+          <Line label={`Short of ${target}% by`} note="points" value={<Count value={Math.max(0, target - recovery.bestAchievablePercentage)} decimals={2} count={count} />} />
         )}
+        <Line
+          label="Periods left"
+          note={result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam` : `${result.teachingWeeks} ${result.teachingWeeks === 1 ? 'week' : 'weeks'}`}
+          value={<Count value={result.regularRemainingPeriods} count={count} />}
+        />
+        <Line label="Held so far" note={`${result.attendedPeriods} attended`} value={<Count value={result.heldPeriods} count={count} />} />
       </dl>
+      <Stamp fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
     </section>
   );
 }
@@ -205,13 +187,86 @@ function Count({ value, decimals = 0, count }: { value: number; decimals?: numbe
   return <>{useCountUp(value, count).toFixed(decimals)}</>;
 }
 
-function Stat({ label, value, note, tip, valueClass = 'text-stat' }: { label: string; value: React.ReactNode; note: string; tip?: React.ReactNode; /** The value's size: 30px unless a date has to fit. */ valueClass?: string }) {
+/** One line of the receipt: what it is, a dotted leader, and the number in Anton. */
+function Line({ label, value, note, tip }: { label: string; value: React.ReactNode; note?: string; tip?: React.ReactNode }) {
   return (
-    // Three rows of the list's own grid (label, value, note), so a row's numbers line up even when a label or a note wraps.
-    <div className="row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0">
-      <dt className="flex items-center gap-[5px] self-end text-[12.5px] leading-[18px] font-semibold text-muted">{label}{tip}</dt>
-      <dd className={`pt-1 font-display tracking-[.005em] whitespace-nowrap ${valueClass}`}>{value}</dd>
-      <dd className="mt-[3px] text-caption text-muted">{note}</dd>
+    <div className="flex min-h-[38px] items-center gap-2">
+      <dt className="flex min-w-0 items-center gap-1.5 text-[14px] leading-[1.25] font-semibold">
+        {label}
+        {tip}
+        {note && <span className="text-small font-normal text-muted">{note}</span>}
+      </dt>
+      <span aria-hidden="true" className="leader min-w-4 flex-1" />
+      <dd className="shrink-0 font-display text-[22px] leading-none tracking-[.005em] whitespace-nowrap">{value}</dd>
+    </div>
+  );
+}
+
+/** Percentages the ruler starts from: a round ten, with room below the lower of the student and the target. */
+const rulerStart = (current: number, target: number) => Math.max(0, Math.min(60, Math.floor((Math.min(current, target) - 5) / 10) * 10));
+
+/**
+ * Where the student stands against the target, printed along the foot of the colour as a ruler: a tick every 1%
+ * (every 2% on a long one), the target as a full-height mark, and a pointer that slides when an answer moves it.
+ * The two labels sit on the outer sides of their marks, so they never meet however close the marks are.
+ * (Both labels are placed with `left`: two small elements, moved once per answer.)
+ */
+function Ruler({ current, target }: { current: number | null; target: number }) {
+  const from = rulerStart(current ?? target, target);
+  const at = (percentage: number) => ((Math.min(100, Math.max(from, percentage)) - from) / (100 - from)) * 100;
+  const step = 100 - from > 50 ? 2 : 1;
+  const ticks = Array.from({ length: Math.floor((100 - from) / step) + 1 }, (_, index) => from + index * step);
+  const above = current !== null && current >= target;
+  const label = current === null ? '' : `${current.toFixed(2)}% now`;
+  // On the pointer's outer side, held inside the ruler at either end. About how wide the label is, from its length.
+  const width = label.length * 8.2;
+  const labelLeft = current === null ? '' : above
+    ? `clamp(${at(target)}% + 7px, ${at(current)}% - 6px, 100% - ${width}px)`
+    : `max(min(${at(current)}% + 6px, ${at(target)}% - 7px) - ${width}px, 0px)`;
+  return (
+    <div className="relative mx-4 h-[54px]">
+      <p className="sr-only">{current === null ? `Nothing marked yet. ${target}% needed.` : `You're at ${current.toFixed(2)}% now. ${target}% needed.`}</p>
+      <div aria-hidden="true">
+        {ticks.map((tick) => (
+          <span key={tick} className={`absolute bottom-0 w-px bg-current ${tick % 10 === 0 ? 'h-3 opacity-80' : 'h-1.5 opacity-45'}`} style={{ left: `${at(tick)}%` }} />
+        ))}
+        <span className="absolute bottom-0 h-[34px] w-[2px] -translate-x-1/2 bg-current" style={{ left: `${at(target)}%` }} />
+        <span
+          className="absolute bottom-[20px] text-small leading-none whitespace-nowrap"
+          style={above || current === null ? { right: `calc(${100 - at(target)}% + 7px)` } : { left: `calc(${at(target)}% + 7px)` }}
+        >
+          {target}% needed
+        </span>
+        {current !== null && (
+          <>
+            <span className="absolute bottom-[13px] h-0 w-0 -translate-x-1/2 border-x-[7px] border-t-[10px] border-x-transparent border-t-current transition-[left] duration-[650ms] ease-out" style={{ left: `${at(current)}%` }} />
+            <span
+              className={`absolute bottom-[29px] text-[14px] leading-none font-bold whitespace-nowrap transition-[left] duration-[650ms] ease-out ${above ? '' : 'text-right'}`}
+              style={{ left: labelLeft, width }}
+            >
+              {label}
+            </span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The foot of the receipt: when CampX was read, and a tap to read it again. A refresh that fails says so here and keeps the old read. */
+function Stamp({ fetchedAt, onRefresh, refreshing, issue }: { fetchedAt: number; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
+  return (
+    <div className="border-t border-dashed border-edge px-4">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <span className="font-mono text-meta font-medium text-muted">CampX, {istStamp(fetchedAt)}</span>
+        {onRefresh && (
+          <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet -mr-2 gap-1.5 px-2 no-underline disabled:opacity-100">
+            <RefreshIcon size={13} className={refreshing ? 'animate-turn' : ''} />
+            {refreshing ? 'Checking' : 'Refresh'}
+          </button>
+        )}
+      </div>
+      <p role="status" className="text-small">{issue && !refreshing && <span className="animate-enter block pb-3">{issue}</span>}</p>
     </div>
   );
 }

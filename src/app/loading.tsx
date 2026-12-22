@@ -1,11 +1,12 @@
 import { PageShell } from './PageShell';
+import { DayCardSkeleton } from './portal-sync/DayCardSkeleton';
 import { ResultSkeleton, sweepDelay as delay } from './ResultSkeleton';
 
 /** The calendar key's label widths: four down the first column, three down the second. */
 const KEY = [56, 92, 82, 104, 46, 34, 98] as const;
 
 /**
- * Skeleton of the signed-in page (title, result, subjects, calendar), drawn to the real
+ * Skeleton of the signed-in page (title, result, the day, subjects, calendar), drawn to the real
  * blocks' sizes so the page doesn't jump when it arrives. Same two columns at lg.
  */
 export default function Loading() {
@@ -25,6 +26,8 @@ export default function Loading() {
         <div aria-hidden="true" className="grid gap-3.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,480px)] lg:items-start lg:gap-x-8">
           <div className="grid gap-3.5">
             <ResultSkeleton delay={0.08} />
+
+            <DayCardSkeleton />
 
             {/* Subjects: the closed dropdown. */}
             <div className="slip flex h-[58px] items-center justify-between gap-3 pr-3.5 pl-4" style={delay(0.24)}>

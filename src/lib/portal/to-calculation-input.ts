@@ -79,7 +79,7 @@ export function patchedTimetable(data: PortalSyncResult, overrides: CalendarOver
 }
 
 /** Current IST wall-clock time as "HH:MM:SS", comparable with a session's `toTime`. */
-function currentIstTime(now: Date): string {
+export function currentIstTime(now: Date): string {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(now);
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '00';
   return `${get('hour')}:${get('minute')}:${get('second')}`;

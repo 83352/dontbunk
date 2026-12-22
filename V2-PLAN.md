@@ -15,14 +15,14 @@
 Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top). Make the slip real: the answer card reads like a printed receipt, ledger lines with leaders instead of metric tiles, and a **ruler** printed along its colour showing where you stand against the 75% mark. One heavy frame per screen; everything else gets quieter. Motion belongs to touch: things follow the finger, and the ruler's pointer slides when an answer changes.
 
 ## Checklist
-- [ ] A. Text face and shared chrome (type, buttons, slips)
-- [ ] B. Result card: ruler and ledger
-- [ ] C. "Today / tomorrow" card: a straight yes or no, and what it costs
-- [ ] D. Subjects: instant when the timetable's totals match CampX's, the slow call only otherwise
-- [ ] E. Questions: grouped by day, one compact row per class, "all" per day
+- [x] A. Text face and shared chrome (type, buttons, slips)
+- [x] B. Result card: ruler and ledger
+- [x] C. "Today / tomorrow" card: a straight yes or no, and what it costs
+- [x] D. Subjects: instant when the timetable's totals match CampX's, the slow call only otherwise
+- [x] E. Questions: grouped by day, one compact row per class, "all" per day
 - [ ] F. Calendar: swipe between months, key shows only what the month has
 - [ ] G. Sheets: drag down to close
-- [ ] H. Refresh: tap the stamp, and by itself when the app comes back after a while
+- [x] H. Refresh: tap the stamp, and by itself when the app comes back after a while
 - [ ] I. Planner: cheapest long breaks, added in one tap
 - [ ] J. Sign-in: show an example answer
 - [ ] K. Habits: which weekdays and subjects the bunks go to

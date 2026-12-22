@@ -32,11 +32,16 @@ import { InstallPromptTrigger } from '../InstallPrompt';
 import { MonthCalendar } from '../MonthCalendar';
 import { ResultSkeleton } from '../ResultSkeleton';
 import { RawDataDump } from './RawDataDump';
+import { DayCard } from './DayCard';
+import { DayCardSkeleton } from './DayCardSkeleton';
+import { decisionDays } from '@/lib/portal/day-decision';
 import { SubjectsCard } from './SubjectsCard';
 import { fitDisplaySize, ResultCard } from './ResultCard';
 import { resultTier } from './result-tier';
 import { SemesterCard } from './SemesterCard';
 import { semesterBounds } from '@/lib/portal/month-data';
+import { subjectsFromTimetable } from '@/lib/portal/timetable-subjects';
+import { saveLastResult } from '@/lib/portal/last-result';
 import { semesterPhase } from '@/lib/portal/semester-phase';
 import { UngradedList } from './UngradedList';
 import { playFold, readBlockTops } from './fold';
@@ -51,13 +56,17 @@ const ARRIVAL_PAGE_MS = 60;
 const ARRIVAL_LIFT_MS = 120;
 
 /** Everything that happens once we have real portal data: ask about ungraded past sessions, then compute and show the result. */
-export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, onLateIssue, rollNumber, plannerOpen = false, onClosePlanner = () => {}, onPlanAlert }: {
+export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, onRefresh, refreshing = false, refreshIssue = null, onLateIssue, rollNumber, plannerOpen = false, onClosePlanner = () => {}, onPlanAlert }: {
   data: PortalSyncResult;
   overrides: CalendarOverrides | null;
   /** False when the sign-in isn't kept, so the subjects list (loaded later, with the kept sign-in) can't be fetched. */
   subjectsAvailable: boolean;
   /** When the server rendered this, so hydration draws the same thing; the live clock takes over after. */
   serverNow: number;
+  /** Reads CampX again; undefined when the sign-in isn't kept. `refreshIssue` says why the last try failed. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  refreshIssue?: string | null;
   /** The subjects list found the sign-in expired, or the portal changed shape. */
   onLateIssue: (kind: 'no-cookie' | 'rejected' | 'maintenance') => void;
   /** Whose plan to read: a saved plan is tied to the roll number. */
@@ -107,6 +116,12 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
   const phase = result ? semesterPhase(result, todayIso, semesterEnd) : null;
 
 
+  // "Can I bunk today?": a what-if on the day in front of the student, once there's a budget to spend.
+  const days = useMemo(() => decisionDays(patched, now, overrides), [patched, now, overrides]);
+  const showDay = result !== null && phase !== 'waiting' && phase !== 'over' && days.length > 0;
+
+  const knownSubjects = useMemo(() => subjectsFromTimetable(data), [data]);
+
   // The planner works from the same answers, so it waits for every one (see PlannerPanel). Read here, with the
   // planner closed too, so the Planner button can show when a saved plan no longer fits.
   const pastOverrides = useMemo(() => (allAnswered ? pastOverridesFromAnswers(ungraded, answers) : null), [allAnswered, ungraded, answers]);
@@ -150,10 +165,11 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
     beforeAnswer('calendar');
     saveFor(session, answer);
   };
-  const onAttendedAll = () => {
+  /** Everything still open in `sessions` (a day's, or all of them) was attended. */
+  const onAttendedAll = (sessions: PortalTimetableSession[]) => {
     beforeAnswer('list');
     const keys = ungraded.map(answerKey);
-    for (const session of ungraded) if (!answers[answerKey(session)]) saveAnswer(answerKey(session), 'attended', keys);
+    for (const session of sessions) if (!answers[answerKey(session)]) saveAnswer(answerKey(session), 'attended', keys);
   };
 
   // The calendar shows the student's own answers as if the portal had marked those periods,
@@ -183,7 +199,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
   // the result, Subjects, Heads up and Data check. The calendar spans all of that column's rows;
   // the last row is 1fr, so a calendar taller than the column adds room under the column, never
   // between its blocks. Smaller screens keep one column, in this order.
-  const leftBlocks = [ungraded.length > 0, true, true, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
+  const leftBlocks = [ungraded.length > 0, true, showDay || (keptCheck && days.length > 0), true, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
 
   // The last answer in the questions folds them away, taking the pressed button with it. Before the
   // first frame: if the fold left the result above the screen (answered at the bottom of a long list),
@@ -207,6 +223,11 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
     if (!hydrated) return;
     grid.current?.removeAttribute('data-kept-answers');
   }, [hydrated]);
+
+  // Kept for when CampX or the connection is down (TroubleCard, the offline page).
+  useEffect(() => {
+    if (result && phase === null) saveLastResult(result, data.fetchedAt, rollNumber);
+  }, [result, phase, data.fetchedAt, rollNumber]);
 
   // The planner screen. The main page stays mounted under it, out of sight rather than display: none, so its
   // state stays and nothing replays its arrival when it comes back. "Go to the questions" just closes the screen:
@@ -238,6 +259,9 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
             result={result}
             tier={tier}
             fetchedAt={data.fetchedAt}
+            onRefresh={onRefresh}
+            refreshing={refreshing}
+            refreshIssue={refreshIssue}
             arrivalDelayMs={arrived ? ARRIVAL_LIFT_MS : 0}
             restored={!arrived && !answeredHere}
           />
@@ -261,7 +285,12 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
         </>
       )}
 
-      <SubjectsCard semNo={data.currentSemNo} target={TARGET} available={subjectsAvailable} onLateIssue={onLateIssue} />
+      {showDay && pastOverrides && (
+        <DayCard days={days} data={data} overrides={overrides} now={now} todayIso={todayIso} pastOverrides={pastOverrides} target={TARGET} arrivalDelayMs={arrived ? ARRIVAL_LIFT_MS : 0} />
+      )}
+      {!showDay && keptCheck && days.length > 0 && <DayCardSkeleton untilRead="kept" />}
+
+      <SubjectsCard semNo={data.currentSemNo} target={TARGET} known={knownSubjects} available={subjectsAvailable} onLateIssue={onLateIssue} />
 
       {showHeadsUp && (
         <section data-until-read={result === null ? 'kept' : undefined} className="flex items-start gap-2.5 border border-notice-edge bg-notice px-4 py-3.5" role="note">

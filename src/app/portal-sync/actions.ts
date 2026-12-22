@@ -26,7 +26,7 @@ export type PortalSyncState =
   | { status: 'maintenance' }
   /** CampX ended the sign-in and the student chose "Keep me signed in": the page asks to be signed back in (intent `resume`) as soon as it loads. */
   | { status: 'resuming' }
-  | { status: 'error'; message: string; /** Which portal calls ran and how long each took, shown under the error when something was slow or failed. */ timings?: CallTiming[]; /** The stored sign-in is no longer valid, so the form should be shown. */ sessionExpired?: boolean }
+  | { status: 'error'; message: string; /** Which portal calls ran and how long each took, shown under the error when something was slow or failed. */ timings?: CallTiming[]; /** The stored sign-in is no longer valid, so the form should be shown. */ sessionExpired?: boolean; /** CampX didn't answer, but the stored sign-in is still good: offer to try again, not to sign in. */ stillSignedIn?: boolean }
   | {
       status: 'success';
       data: PortalSyncResult;
@@ -47,6 +47,7 @@ export type PortalSyncState =
  *    With "Keep me signed in" ticked (the default), the roll number and password are also
  *    kept, encrypted, in this student's own browser (see remember.ts).
  *  - `resume`: CampX ended the sign-in; sign in again with the kept details.
+ *  - `refresh`: read CampX again with the stored sign-in (signing back in first if it ended and the student chose that).
  *  - `logout`: revoke the session at the portal and delete both cookies.
  */
 export async function syncFromPortal(_: PortalSyncState, formData: FormData): Promise<PortalSyncState> {
@@ -67,6 +68,7 @@ export async function syncFromPortal(_: PortalSyncState, formData: FormData): Pr
   }
 
   if (intent === 'resume') return resumeSignIn();
+  if (intent === 'refresh') return refresh();
 
   // Roll numbers follow ##261A##[A-Z]# — uppercased here too as a safety
   // net, in case this is ever called without the form's own live uppercasing.
@@ -200,6 +202,16 @@ async function signBackIn(): Promise<SignBackIn> {
 async function resumeSignIn(): Promise<PortalSyncState> {
   const again = await signBackIn();
   return again.ok ? loadSyncState(again.session, again.log) : again.state;
+}
+
+/** Intent `refresh`: the page is up and wants CampX's latest (or a first try failed and the student tapped Try again). */
+async function refresh(): Promise<PortalSyncState> {
+  const stored = await readStoredSession();
+  const remembered = await hasRememberedSignIn();
+  if (!stored) return remembered ? resumeSignIn() : { status: 'error', message: SIGN_IN_AGAIN, sessionExpired: true };
+  const state = await loadSyncState(stored, [], true, { willSignBackIn: remembered });
+  if (state.status === 'error' && state.sessionExpired && remembered) return resumeSignIn();
+  return state.status === 'error' && !state.sessionExpired ? { ...state, stillSignedIn: true } : state;
 }
 
 export type SubjectsState =

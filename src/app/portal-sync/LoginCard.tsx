@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { SHOW_DATA_CHECK } from '@/lib/data-check';
+import { DotPulse } from '../DotPulse';
 import { CheckIcon, CrossIcon } from '../icons';
 
 /** Roll numbers look like 24261A05A1: 5 digits, a letter, 2 digits, then 2 letters or digits. */
@@ -145,7 +146,7 @@ export function LoginCard({ formAction, pending, error, timings, notice, canReme
         )}
 
         <button type="submit" disabled={pending} className="btn-primary mt-1">
-          {pending ? <>Signing in<i aria-hidden="true" className="inline-flex gap-1"><i className="dot-pulse" /><i className="dot-pulse" style={{ animationDelay: '.15s' }} /><i className="dot-pulse" style={{ animationDelay: '.3s' }} /></i></> : 'Sign in'}
+          {pending ? <>Signing in<DotPulse /></> : 'Sign in'}
         </button>
       </form>
 

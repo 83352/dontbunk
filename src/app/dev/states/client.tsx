@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import ErrorPage from '@/app/error';
 import { SubjectsCard, type SubjectsPhase } from '@/app/portal-sync/SubjectsCard';
 import type { PortalSubjectAttendance } from '@/lib/portal/campx-client';
-import { clearPlans, clearSavedAnswers, saveAnswer, writeRawPlans, type Answer } from '@/lib/portal/saved-answers';
+import { clearPlans, clearSavedAnswers, saveAnswer, writeRawLast, writeRawPlans, type Answer } from '@/lib/portal/saved-answers';
 
 /** Puts a scenario's answers in localStorage (or clears them), as a returning student would have them. */
 export function SeedAnswers({ answers }: { answers: Record<string, Answer> | null }) {
@@ -26,6 +26,12 @@ export function SeedPlans({ plans }: { plans: string | null }) {
   return null;
 }
 
+/** Keeps a last result, as an earlier visit would have. */
+export function SeedLast({ last }: { last: Record<string, unknown> }) {
+  useEffect(() => { writeRawLast(JSON.stringify(last)); }, [last]);
+  return null;
+}
+
 /**
  * `arrive=1` mounts the scenario after the page is up, as a sign-in would, so its arrival motion plays;
  * `arrive=900` first waits that many milliseconds; `arrive=click` waits for a tap on #arrive (for a motion capture).
@@ -42,7 +48,7 @@ export function Arrive({ delayMs, children }: { delayMs: number | null; children
 }
 
 export function SubjectsPreview({ phase, available, subjects }: { phase: SubjectsPhase; available: boolean; subjects: PortalSubjectAttendance[] }) {
-  return <SubjectsCard semNo={4} target={75} available={available} onLateIssue={() => {}} preview={{ phase, subjects }} />;
+  return <SubjectsCard semNo={4} target={75} known={null} available={available} onLateIssue={() => {}} preview={{ phase, subjects }} />;
 }
 
 export function ErrorPreview() {
