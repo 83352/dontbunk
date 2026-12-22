@@ -140,8 +140,9 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
       style={arrived && arrivalDelayMs ? { animationDelay: `${arrivalDelayMs}ms` } : undefined}
     >
       <p className="sr-only" aria-live="polite">{spoken}</p>
-      {/* Re-mounted when the answer changes, so the flash marks the new number. */}
-      <div key={bandKey} ref={band} className={`${restingBand === null ? 'animate-flash' : ''} ${TIER_STYLES[tier]}`}>
+      <div ref={band} className={TIER_STYLES[tier]}>
+        {/* Re-mounted when the answer changes, so the flash marks the new number. The ruler under it stays, so its pointer slides. */}
+        <div key={bandKey} className={restingBand === null ? 'animate-flash' : ''}>
         <div className="flex h-10 items-center justify-between gap-3 border-b-2 border-edge pr-3.5 pl-4">
           <h2 id="result-heading" className="text-[14px] leading-none font-bold">{title}</h2>
           <span className="shrink-0 text-[15px] leading-none font-extrabold tracking-[-.005em]">{TIER_LABELS[tier]}</span>
@@ -163,6 +164,7 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
           </div>
           <FestiveVerdict mode={mode} tier={tier} />
           <NewYearVerdict mode={mode} tier={tier} />
+        </div>
         </div>
         <Ruler current={result.heldPeriods === 0 ? null : result.currentPercentage} target={target} />
       </div>
