@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { SheetHeader } from './SheetHeader';
 
 /**
  * A tapped day's classes in a modal pop-up: a sheet rising from the bottom on phones, a full-height panel down
@@ -33,10 +34,7 @@ export function DaySheet({ open, title, onClose, children }: { open: boolean; ti
       }}
       className="sheet drawer frame overflow-y-auto overscroll-contain p-0 text-ink"
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-rule bg-panel px-4 py-3">
-        <h2 id={titleId} className="min-w-0 text-[15px] leading-[1.3] font-bold">{title}</h2>
-        <button type="button" onClick={() => dialog.current?.close()} className="btn-secondary shrink-0">Close</button>
-      </div>
+      <SheetHeader dialog={dialog} title={title} titleId={titleId} />
       <div className="px-4 pb-5">{children}</div>
     </dialog>
   );

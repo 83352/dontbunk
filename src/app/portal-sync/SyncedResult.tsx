@@ -40,6 +40,8 @@ import { fitDisplaySize, ResultCard } from './ResultCard';
 import { resultTier } from './result-tier';
 import { SemesterCard } from './SemesterCard';
 import { semesterBounds } from '@/lib/portal/month-data';
+import { bunkHabits } from '@/lib/portal/habits';
+import { HabitsCard } from './HabitsCard';
 import { subjectsFromTimetable } from '@/lib/portal/timetable-subjects';
 import { saveLastResult } from '@/lib/portal/last-result';
 import { semesterPhase } from '@/lib/portal/semester-phase';
@@ -192,6 +194,9 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
     ...(!overrides ? ['Holidays and exams the portal hasn’t published yet aren’t counted.'] : []),
     ...(phase !== 'over' && hasUnscheduledExamGap(now, overrides) ? ['The next exam isn’t scheduled yet, so it isn’t counted.'] : []),
   ];
+  // Where the bunks went, the student's own answers included. Null until there's enough to say.
+  const habits = useMemo(() => bunkHabits(calendarTimetable), [calendarTimetable]);
+
   // Shown with the result (a stand-in, with the result's, while saved answers are read).
   const showHeadsUp = headsUp.length > 0 && (result !== null || keptCheck);
 
@@ -199,7 +204,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
   // the result, Subjects, Heads up and Data check. The calendar spans all of that column's rows;
   // the last row is 1fr, so a calendar taller than the column adds room under the column, never
   // between its blocks. Smaller screens keep one column, in this order.
-  const leftBlocks = [ungraded.length > 0, true, showDay || (keptCheck && days.length > 0), true, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
+  const leftBlocks = [ungraded.length > 0, true, showDay || (keptCheck && days.length > 0), true, habits !== null, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
 
   // The last answer in the questions folds them away, taking the pressed button with it. Before the
   // first frame: if the fold left the result above the screen (answered at the bottom of a long list),
@@ -226,7 +231,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
 
   // Kept for when CampX or the connection is down (TroubleCard, the offline page).
   useEffect(() => {
-    if (result && phase === null) saveLastResult(result, data.fetchedAt, rollNumber);
+    if (result && phase !== 'waiting' && phase !== 'over') saveLastResult(result, data.fetchedAt, rollNumber);
   }, [result, phase, data.fetchedAt, rollNumber]);
 
   // The planner screen. The main page stays mounted under it, out of sight rather than display: none, so its
@@ -291,6 +296,8 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
       {!showDay && keptCheck && days.length > 0 && <DayCardSkeleton untilRead="kept" />}
 
       <SubjectsCard semNo={data.currentSemNo} target={TARGET} known={knownSubjects} available={subjectsAvailable} onLateIssue={onLateIssue} />
+
+      {habits && <HabitsCard habits={habits} />}
 
       {showHeadsUp && (
         <section data-until-read={result === null ? 'kept' : undefined} className="flex items-start gap-2.5 border border-notice-edge bg-notice px-4 py-3.5" role="note">

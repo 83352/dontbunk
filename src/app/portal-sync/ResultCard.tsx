@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AttendanceResult } from '@/domain/attendance/types';
 import { formatWeekdayDay, istStamp } from '@/lib/format-date';
 import { useArrivedLater } from '@/lib/use-arrived-later';
 import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
-import { RefreshIcon } from '../icons';
+import { RefreshIcon, ShareIcon } from '../icons';
+import { shareCard } from '@/lib/share-card';
 import type { Tier } from './result-tier';
 import { FestiveVerdict } from '../christmas/FestiveVerdict';
 import { NewYearVerdict } from '../new-year/NewYear';
@@ -109,6 +110,24 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
   const [restingBand, setRestingBand] = useState<string | null>(bandKey);
   if (restingBand !== null && restingBand !== bandKey) setRestingBand(null);
 
+  const band = useRef<HTMLDivElement>(null);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const share = async () => {
+    if (!band.current) return;
+    const colours = getComputedStyle(band.current);
+    const outcome = await shareCard({
+      title,
+      tier: TIER_LABELS[tier],
+      number: finalHeadline,
+      line: mode === 'unreachable' ? `the best I can finish at, attending everything`
+        : mode === 'recovery' ? `periods in a row to get back to ${target}%`
+          : `${headline === 1 ? 'period' : 'periods'} I can bunk and still finish at ${result.finalPercentageAtMaximumBunks.toFixed(2)}%`,
+      fill: colours.backgroundColor,
+      ink: colours.color,
+    });
+    setShareNote(outcome === 'saved' ? 'Saved as a picture.' : outcome === 'failed' ? 'Couldn’t make the picture. Try again.' : null);
+  };
+
   return (
     // relative z-10: lets the info tip inside open over the block below instead of under it.
     // mb-1: the hard shadow takes 5px of the gap, so the next block sits a little further off.
@@ -122,7 +141,7 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
     >
       <p className="sr-only" aria-live="polite">{spoken}</p>
       {/* Re-mounted when the answer changes, so the flash marks the new number. */}
-      <div key={bandKey} className={`${restingBand === null ? 'animate-flash' : ''} ${TIER_STYLES[tier]}`}>
+      <div key={bandKey} ref={band} className={`${restingBand === null ? 'animate-flash' : ''} ${TIER_STYLES[tier]}`}>
         <div className="flex h-10 items-center justify-between gap-3 border-b-2 border-edge pr-3.5 pl-4">
           <h2 id="result-heading" className="text-[14px] leading-none font-bold">{title}</h2>
           <span className="shrink-0 text-[15px] leading-none font-extrabold tracking-[-.005em]">{TIER_LABELS[tier]}</span>
@@ -175,7 +194,7 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
         />
         <Line label="Held so far" note={`${result.attendedPeriods} attended`} value={<Count value={result.heldPeriods} count={count} />} />
       </dl>
-      <Stamp fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
+      <Stamp onShare={share} shareNote={shareNote} fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
     </section>
   );
 }
@@ -211,7 +230,7 @@ const rulerStart = (current: number, target: number) => Math.max(0, Math.min(60,
  * The two labels sit on the outer sides of their marks, so they never meet however close the marks are.
  * (Both labels are placed with `left`: two small elements, moved once per answer.)
  */
-function Ruler({ current, target }: { current: number | null; target: number }) {
+export function Ruler({ current, target }: { current: number | null; target: number }) {
   const from = rulerStart(current ?? target, target);
   const at = (percentage: number) => ((Math.min(100, Math.max(from, percentage)) - from) / (100 - from)) * 100;
   const step = 100 - from > 50 ? 2 : 1;
@@ -254,11 +273,12 @@ function Ruler({ current, target }: { current: number | null; target: number }) 
 }
 
 /** The foot of the receipt: when CampX was read, and a tap to read it again. A refresh that fails says so here and keeps the old read. */
-function Stamp({ fetchedAt, onRefresh, refreshing, issue }: { fetchedAt: number; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
+function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare, shareNote }: { shareNote: string | null; fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
   return (
     <div className="border-t border-dashed border-edge px-4">
-      <div className="flex min-h-11 items-center justify-between gap-3">
-        <span className="font-mono text-meta font-medium text-muted">CampX, {istStamp(fetchedAt)}</span>
+      <div className="flex min-h-12 items-center gap-x-1">
+        <span className="mr-auto pr-1 font-mono text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
+        <button type="button" onClick={onShare} className="btn-quiet gap-1.5 px-2 no-underline"><ShareIcon size={13} />Share</button>
         {onRefresh && (
           <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet -mr-2 gap-1.5 px-2 no-underline disabled:opacity-100">
             <RefreshIcon size={13} className={refreshing ? 'animate-turn' : ''} />
@@ -266,7 +286,7 @@ function Stamp({ fetchedAt, onRefresh, refreshing, issue }: { fetchedAt: number;
           </button>
         )}
       </div>
-      <p role="status" className="text-small">{issue && !refreshing && <span className="animate-enter block pb-3">{issue}</span>}</p>
+      <p role="status" className="text-small">{(issue || shareNote) && !refreshing && <span className="animate-enter block pb-3">{issue ?? shareNote}</span>}</p>
     </div>
   );
 }

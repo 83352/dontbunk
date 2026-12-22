@@ -38,7 +38,7 @@ export function ResultSkeleton({ delay = 0, untilRead }: {
           </div>
         ))}
       </div>
-      <div className="flex h-[45px] items-center border-t border-dashed border-edge px-4"><div className="skeleton h-2.5 w-[180px]" /></div>
+      <div className="flex h-[49px] items-center border-t border-dashed border-edge px-4"><div className="skeleton h-2.5 w-[180px]" /></div>
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { SHOW_DATA_CHECK } from '@/lib/data-check';
+import { ExampleResult } from './ExampleResult';
+import { SheetHeader } from '../SheetHeader';
 import { DotPulse } from '../DotPulse';
 import { CheckIcon, CrossIcon } from '../icons';
 
@@ -45,7 +47,7 @@ export function LoginCard({ formAction, pending, error, timings, notice, canReme
 
   return (
     // Phones: one column. Wide screens (lg): the title on the left, the form on the right, their tops level.
-    <section className="grid gap-5 pt-3 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-x-16 lg:gap-y-8 lg:pt-12">
+    <section className="grid gap-5 pt-3 lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8 lg:pt-12">
       {notice && (
         // Its own row above both columns, so it never pushes the title out of line with the form.
         <p role="status" className="slip animate-enter flex items-start gap-2 px-3 py-2.5 text-[14px] leading-[1.4] lg:col-span-full lg:justify-self-start">
@@ -65,7 +67,7 @@ export function LoginCard({ formAction, pending, error, timings, notice, canReme
         </p>
       </div>
 
-      <form action={formAction} onSubmit={onSubmit} noValidate className="slip grid gap-[18px] px-4 pt-[18px] pb-[22px] phone:px-6 phone:pt-[22px] phone:pb-[26px]">
+      <form action={formAction} onSubmit={onSubmit} noValidate className="slip grid lg:col-start-2 lg:row-span-2 lg:self-start gap-[18px] px-4 pt-[18px] pb-[22px] phone:px-6 phone:pt-[22px] phone:pb-[26px]">
         <div className="grid gap-1.5">
           <label htmlFor="rollNumber" className={LABEL}>Roll number</label>
           <span id="rollNumberHint" className="-mt-px font-mono text-meta font-medium leading-[1.2] text-muted">e.g. 24261A05A1</span>
@@ -150,16 +152,15 @@ export function LoginCard({ formAction, pending, error, timings, notice, canReme
         </button>
       </form>
 
+      <div className="mt-3 lg:mt-0"><ExampleResult /></div>
+
       <dialog
         ref={why}
         aria-labelledby="why-title"
         onClick={(event) => { if (event.target === why.current) why.current?.close(); }}
         className="sheet frame m-auto max-h-[min(86dvh,760px)] w-[calc(100%-32px)] max-w-[560px] overflow-y-auto overscroll-contain p-0"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-rule bg-panel px-5 py-3">
-          <h2 id="why-title" className="section-title text-[19px]">Why dontbunk needs your CampX password</h2>
-          <button type="button" onClick={() => why.current?.close()} className="btn-secondary">Close</button>
-        </div>
+        <SheetHeader dialog={why} title="Why dontbunk needs your CampX password" titleId="why-title" large />
         <div className="grid gap-3 px-5 pt-4 pb-6 text-[15px] leading-[1.55] normal-nums">
           <p>CampX only shows your attendance to a signed-in student, so dontbunk signs in as you.</p>
           <p>Your password goes over HTTPS through dontbunk&rsquo;s server to CampX, only to get a sign-in token. It&rsquo;s never logged or saved in a database. The token stays in a cookie on this device; CampX ends it after about a day.</p>

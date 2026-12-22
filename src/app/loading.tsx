@@ -2,8 +2,8 @@ import { PageShell } from './PageShell';
 import { DayCardSkeleton } from './portal-sync/DayCardSkeleton';
 import { ResultSkeleton, sweepDelay as delay } from './ResultSkeleton';
 
-/** The calendar key's label widths: four down the first column, three down the second. */
-const KEY = [56, 92, 82, 104, 46, 34, 98] as const;
+/** The calendar key's label widths. */
+const KEY = [56, 92, 82, 46, 98] as const;
 
 /**
  * Skeleton of the signed-in page (title, result, the day, subjects, calendar), drawn to the real
@@ -56,7 +56,7 @@ export default function Loading() {
             <div className="mt-2.5 flex h-4 items-center justify-center">
               <div className="skeleton h-2.5 w-[150px]" style={delay(0.56)} />
             </div>
-            <div className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-3 gap-y-[7px] border-t border-rule px-1 pt-3" style={delay(0.6)}>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-rule px-1 pt-3" style={delay(0.6)}>
               {KEY.map((width, index) => (
                 <div key={index} className="flex h-[18px] items-center gap-2">
                   <div className="skeleton size-3.5 shrink-0" />

@@ -5,6 +5,7 @@ import { calculateAttendance } from '@/domain/attendance/engine';
 import { lowestPoint, type LowestPoint } from '@/domain/attendance/lowest-point';
 import type { AttendanceResult } from '@/domain/attendance/types';
 import { currentIstDate } from '@/domain/schedule/calendar';
+import { cheapestBreaks, type Break } from '@/lib/portal/breaks';
 import type { CalendarOverrides } from '@/lib/portal/calendar-overrides';
 import type { PortalSyncResult, PortalTimetableSession } from '@/lib/portal/campx-client';
 import { semesterBounds } from '@/lib/portal/month-data';
@@ -22,6 +23,8 @@ export type PlanState = {
   withPlan: AttendanceResult | null;
   lowest: LowestPoint | null;
   semesterEnd: string | null;
+  /** The cheapest breaks still inside the budget, with the plan counted. */
+  breaks: Break[];
   /** Saves the plan (to this device only); every reader of it updates. */
   update: (next: Plan) => void;
 };
@@ -64,5 +67,11 @@ export function usePlan({ data, overrides, patched, now, pastOverrides, rollNumb
     return { withPlan: calculateAttendance(request), lowest: lowestPoint(request) };
   }, [data, target, pastOverrides, now, overrides, coverage.keys]);
 
-  return { plan, plannable, plannableKeys, coverage, withPlan, lowest, semesterEnd, update: (next) => writeRawPlans(serializePlan(next, roll)) };
+  const maximumBunks = withPlan?.maximumBunks ?? 0;
+  const breaks = useMemo(
+    () => cheapestBreaks({ plannable, plannedKeys: coverage.keys, exams: examsFor(overrides), todayIso, lastListed, budget: maximumBunks }),
+    [plannable, coverage.keys, overrides, todayIso, lastListed, maximumBunks],
+  );
+
+  return { plan, plannable, plannableKeys, coverage, withPlan, lowest, semesterEnd, breaks, update: (next) => writeRawPlans(serializePlan(next, roll)) };
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useDrag } from '@/lib/use-drag';
 import { ChevronLeftIcon, ChevronRightIcon } from './icons';
 import type { CalendarOverrides } from '@/lib/portal/calendar-overrides';
 import type { PortalTimetableSession } from '@/lib/portal/campx-client';
@@ -39,6 +40,20 @@ type MonthCalendarProps = {
   plan?: { plannableKeys: ReadonlySet<string>; plannedKeys: ReadonlySet<string>; plannedByDate: ReadonlyMap<string, number>; onPlan: (keys: string[], planned: boolean) => void };
 };
 
+/** On phones the month follows a sideways swipe; at either end of the semester it only gives a little. */
+function SwipeMonth({ canPrev, canNext, onPrev, onNext, children }: { canPrev: boolean; canNext: boolean; onPrev: () => void; onNext: () => void; children: ReactNode }) {
+  const month = useRef<HTMLDivElement>(null);
+  useDrag({
+    axis: 'x',
+    handle: month,
+    move: month,
+    follow: (distance) => ((distance > 0 ? canPrev : canNext) ? distance : distance * 0.18),
+    threshold: 64,
+    onRelease: (way) => (way > 0 ? onPrev() : onNext()),
+  });
+  return <div ref={month} className="touch-pan-y">{children}</div>;
+}
+
 export function MonthCalendar({ timetable, overrides, todayIso, needsAnswerDates, answerableKeys, onAnswer, plan, hidden = false }: MonthCalendarProps) {
   const bounds = semesterBounds(timetable, overrides);
   const [viewKey, setViewKey] = useState<number | null>(null);
@@ -73,7 +88,8 @@ export function MonthCalendar({ timetable, overrides, todayIso, needsAnswerDates
   };
 
   return (
-    <div>
+    // Clipped a little outside the tiles, so a month being swiped never widens the page.
+    <div className="-mx-3 overflow-x-clip px-3">
       {/* The title sits 4px in from the tiles' edge, on the same line as the key; a tapped day opens in a pop-up.
           Today is a little narrower than other buttons, so "November 2026" still fits beside all three on a 375px phone;
           on a narrower one the year wraps under the month, inside the 44px row. */}
@@ -88,6 +104,7 @@ export function MonthCalendar({ timetable, overrides, todayIso, needsAnswerDates
         </div>
       </div>
       {/* Keyed, so a month change remounts the weeks and replays their slide (MonthGrid reads the direction). */}
+      <SwipeMonth canPrev={clampedKey > startKey} canNext={clampedKey < endKey} onPrev={() => goTo(clampedKey - 1, 'prev')} onNext={() => goTo(clampedKey + 1, 'next')}>
       <div key={clampedKey} data-month-dir={direction ?? undefined}>
         <MonthGrid
           data={data}
@@ -105,8 +122,9 @@ export function MonthCalendar({ timetable, overrides, todayIso, needsAnswerDates
           onPlan={plan?.onPlan}
         />
       </div>
+      </SwipeMonth>
       <p className="mt-2.5 text-center text-caption text-muted">{plan ? 'Tap a day to plan bunks on it.' : 'Tap a day to see its classes.'}</p>
-      <CalendarLegend planned={!!plan} />
+      <CalendarLegend data={data} />
     </div>
   );
 }

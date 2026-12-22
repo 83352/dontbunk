@@ -113,7 +113,7 @@ export async function syncFromPortal(_: PortalSyncState, formData: FormData): Pr
       case 'mfa-required':
         return { status: 'error', message: "This account has two-step verification (MFA) turned on. dontbunk doesn't support MFA accounts yet." };
       case 'network-error':
-        return { status: 'error', message: "Couldn't reach the portal. Try again in a moment." };
+        return { status: 'error', message: 'Couldn’t reach CampX. Try again in a moment.' };
     }
   }
 
@@ -209,7 +209,7 @@ async function refresh(): Promise<PortalSyncState> {
   const stored = await readStoredSession();
   const remembered = await hasRememberedSignIn();
   if (!stored) return remembered ? resumeSignIn() : { status: 'error', message: SIGN_IN_AGAIN, sessionExpired: true };
-  const state = await loadSyncState(stored, [], true, { willSignBackIn: remembered });
+  const state = await loadSyncState(stored, [], true, { willSignBackIn: remembered, fresh: true });
   if (state.status === 'error' && state.sessionExpired && remembered) return resumeSignIn();
   return state.status === 'error' && !state.sessionExpired ? { ...state, stillSignedIn: true } : state;
 }

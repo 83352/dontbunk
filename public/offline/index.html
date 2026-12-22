@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>dontbunk — You're offline</title>
+<script>try{var s=localStorage.getItem('dontbunk.scheme');if(s==='light'||s==='dark')document.documentElement.dataset.scheme=s}catch(e){}</script>
+<style>
+/* Stands alone (no build step): colours copied from src/app/styles/tokens.css. */
+@font-face { font-family: Anton; src: url(/offline/anton.woff2) format('woff2'); }
+:root { --ground: #f5f2e9; --panel: #fffdf7; --ink: #111; --muted: #55555a; --header: #111; }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme=light]) { --ground: #12110f; --panel: #1b1a17; --ink: #f5f2e9; --muted: #b3afa5; --header: #000; } }
+:root[data-scheme=dark] { --ground: #12110f; --panel: #1b1a17; --ink: #f5f2e9; --muted: #b3afa5; --header: #000; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 16px/1.5 system-ui, sans-serif; }
+header { background: var(--header); color: #fffdf7; padding: calc(12px + env(safe-area-inset-top)) max(16px, calc(50% - 280px)) 12px; font: 400 26px/1.1 Anton, sans-serif; }
+header b { color: #b7f14a; font-weight: 400; }
+main { max-width: 592px; margin: 0 auto; padding: 24px 16px; }
+h1 { font: 400 40px/1.05 Anton, sans-serif; }
+p { color: var(--muted); margin-top: 10px; }
+section { margin-top: 24px; background: var(--panel); border: 1px solid var(--ink); padding: 16px; }
+section h2 { font-size: 14px; line-height: 1; }
+.n { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; color: var(--ink); font-weight: 700; line-height: 1.3; }
+.n span { font: 400 72px/.9 Anton, sans-serif; }
+button { margin-top: 24px; min-height: 52px; width: 100%; border: 3px solid var(--ink); background: #ff4b00; color: #111; box-shadow: 5px 5px 0 var(--ink); font: 700 16px/1 system-ui, sans-serif; cursor: pointer; }
+button:active { translate: 3px 3px; box-shadow: 2px 2px 0 var(--ink); }
+</style>
+</head>
+<body>
+<header>dont<b>bunk</b></header>
+<main>
+  <h1>You&rsquo;re offline</h1>
+  <p>dontbunk needs a connection to read CampX. It&rsquo;ll carry on by itself when you&rsquo;re back.</p>
+  <section id="last" hidden>
+    <h2>Last time you checked</h2>
+    <div class="n"><span id="number"></span><div id="label"></div></div>
+    <p id="when"></p>
+  </section>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>
+addEventListener('online', function () { location.reload(); });
+// The same record src/lib/portal/last-result.ts writes, in the same words.
+try {
+  var last = JSON.parse(localStorage.getItem('dontbunk.portal.last'));
+  if (last && last.v === 1 && isFinite(last.headline) && isFinite(last.fetchedAt)) {
+    var one = last.headline === 1;
+    var shown = {
+      budget: [String(last.headline), (one ? 'period' : 'periods') + ' you could bunk'],
+      recovery: [String(last.headline), (one ? 'period' : 'periods in a row') + ' to get back to 75%'],
+      unreachable: [last.headline.toFixed(2) + '%', 'the best you could finish at']
+    }[last.mode];
+    if (shown) {
+      document.getElementById('number').textContent = shown[0];
+      document.getElementById('label').textContent = shown[1];
+      document.getElementById('when').textContent = 'From CampX, ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }).format(last.fetchedAt);
+      document.getElementById('last').hidden = false;
+    }
+  }
+} catch (e) {}
+</script>
+</body>
+</html>

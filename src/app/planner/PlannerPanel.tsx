@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { AttendanceResult } from '@/domain/attendance/types';
 import { addDays } from '@/domain/schedule/calendar';
+import type { Break } from '@/lib/portal/breaks';
 import type { CalendarOverrides } from '@/lib/portal/calendar-overrides';
 import type { PortalTimetableSession } from '@/lib/portal/campx-client';
 import { formatWeekdayDay } from '@/lib/format-date';
@@ -76,7 +77,7 @@ export function PlannerPanel({ state, planFree, timetable, overrides, todayIso, 
           plan={{ plannableKeys: state.plannableKeys, plannedKeys: state.coverage.keys, plannedByDate: state.coverage.byDate, onPlan }}
         />
       </section>
-      <TimeAway todayIso={todayIso} semesterEnd={state.semesterEnd} onAdd={(from, to) => update(addAway(plan, from, to))} />
+      <TimeAway todayIso={todayIso} semesterEnd={state.semesterEnd} breaks={state.breaks} onAdd={(from, to) => update(addAway(plan, from, to))} />
       {hydrated && <PlanList state={state} />}
     </div>
   );
@@ -105,7 +106,7 @@ function PlanBar({ state, planFree, withPlan, ready }: { state: PlanState; planF
   } else if (uses === 0) {
     number = String(pot);
     label = 'you can bunk';
-    facts = ['Tap a day below to plan it, or add time away'];
+    facts = ['Tap a day in the calendar, or add time away'];
   } else if (over > 0) {
     number = String(over);
     label = 'over';
@@ -140,8 +141,8 @@ function PlanBar({ state, planFree, withPlan, ready }: { state: PlanState; planF
   );
 }
 
-/** A trip or a few days off, as a stretch of dates: every class in it is planned, including ones CampX lists later. */
-function TimeAway({ todayIso, semesterEnd, onAdd }: { todayIso: string; semesterEnd: string | null; onAdd: (from: string, to: string) => void }) {
+/** Days off: the cheapest breaks ahead, one tap each, or any stretch of dates. Either way it's a stretch: every class in it is planned, including ones CampX lists later. */
+function TimeAway({ todayIso, semesterEnd, breaks, onAdd }: { todayIso: string; semesterEnd: string | null; breaks: Break[]; onAdd: (from: string, to: string) => void }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const min = addDays(todayIso, 1);
@@ -149,8 +150,26 @@ function TimeAway({ todayIso, semesterEnd, onAdd }: { todayIso: string; semester
   const inRange = (date: string) => date >= min && (!max || date <= max);
   const valid = from !== '' && inRange(from) && (to === '' || inRange(to));
   return (
+    <section aria-labelledby="time-away" className="slip px-4 pt-3.5 pb-4">
+      <h2 id="time-away" className="section-title">Time away</h2>
+      {breaks.length > 0 && (
+        <>
+          <p className="mt-1 text-small text-muted text-pretty">The cheapest breaks ahead, using weekends and holidays you already get.</p>
+          <ul className="mt-2 divide-y divide-rule border-y border-rule">
+            {breaks.map((found) => (
+              <li key={`${found.from}-${found.to}`} className="flex items-center gap-3.5 py-2.5">
+                <span className="w-[64px] shrink-0 font-display whitespace-nowrap text-[26px] leading-none">{found.days}<span className="ml-1 font-sans text-meta font-semibold text-muted">days</span></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] leading-[1.3] font-semibold">{spanLabel(found)}</span>
+                  <span className="mt-0.5 block text-caption text-muted">costs {periodsLabel(found.cost)}</span>
+                </span>
+                <button type="button" aria-label={`Add ${spanLabel(found)} to the plan`} onClick={() => onAdd(found.from, found.to)} className="btn-secondary shrink-0">Add</button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     <form
-      className="slip px-4 pt-3.5 pb-4"
       onSubmit={(event) => {
         event.preventDefault();
         if (!valid) return;
@@ -159,8 +178,7 @@ function TimeAway({ todayIso, semesterEnd, onAdd }: { todayIso: string; semester
         setTo('');
       }}
     >
-      <h2 className="section-title">Time away</h2>
-      <p className="mt-1 text-small text-muted text-pretty">A trip or days off: every class in it counts as a bunk.</p>
+      <p className="mt-3 text-small text-muted text-pretty">{breaks.length > 0 ? 'Or pick your own dates' : 'A trip or days off'}: every class in it counts as a bunk.</p>
       {/* Side by side only where a date field gets about its natural 157px; on narrower phones it would clip, so they stack.
           grid-cols-1 on each label (a minmax(0,1fr) track) keeps a field inside its column when it is a pixel short. */}
       <div className="mt-3 grid grid-cols-1 items-end gap-3 min-[390px]:grid-cols-2 phone:grid-cols-[1fr_1fr_auto]">
@@ -169,6 +187,7 @@ function TimeAway({ todayIso, semesterEnd, onAdd }: { todayIso: string; semester
         <button type="submit" disabled={!valid} className="btn-secondary col-span-full h-12 phone:col-span-1">Add</button>
       </div>
     </form>
+    </section>
   );
 }
 

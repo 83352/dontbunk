@@ -6,7 +6,7 @@ import { hasStaleStart } from '@/lib/portal/semester-phase';
 import { currentIstDate } from '@/domain/schedule/calendar';
 import { PortalContractError } from '@/lib/portal/contract';
 import { expiredMessage, PortalRefusedError, PortalSessionExpiredError, PortalSlowError, sessionAge, type CallTiming, type PortalSession } from '@/lib/portal/campx-client';
-import { cachedPortalData, forgetSession } from '@/lib/portal/portal-cache';
+import { cachedPortalData, freshPortalData, forgetSession } from '@/lib/portal/portal-cache';
 import { describeError, recordPortalEvent } from '@/lib/portal/event-log';
 import { after } from 'next/server';
 import type { PortalSyncState } from './actions';
@@ -123,9 +123,9 @@ export async function clearStoredSession(): Promise<void> {
  * failures come back as an error state. `kept` says whether the session is
  * stored for later requests (see storeSession).
  */
-export async function loadSyncState(session: PortalSession, log: CallTiming[] = [], kept = true, { willSignBackIn = false } = {}): Promise<PortalSyncState> {
+export async function loadSyncState(session: PortalSession, log: CallTiming[] = [], kept = true, { willSignBackIn = false, fresh = false } = {}): Promise<PortalSyncState> {
   try {
-    const data = await cachedPortalData(session, log);
+    const data = await (fresh ? freshPortalData : cachedPortalData)(session, log);
     const overrides = loadCalendarOverrides(data.currentSemNo);
     if (hasStaleStart(overrides, currentIstDate(new Date()))) {
       // Semester numbers repeat every year: this one's start (and its exams) in calendar-overrides.json need moving on.
@@ -164,6 +164,6 @@ export async function loadSyncState(session: PortalSession, log: CallTiming[] = 
     }
     console.error(`[portal] load failed: ${describeError(error)}`);
     after(() => recordPortalEvent({ kind: 'portal_error', detail: describeError(error), session }));
-    return { status: 'error', message: "Couldn't reach the portal. Try again in a moment.", timings: log };
+    return { status: 'error', message: "Couldn’t reach CampX. Try again in a moment.", timings: log };
   }
 }

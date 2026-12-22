@@ -17,6 +17,17 @@ export function cachedPortalData(session: PortalSession, log: CallTiming[] = [])
   return firstScreen.get(key, async () => loadPortalData(session, log, await semesters.get(key, () => loadCurrentSemester(session, log))));
 }
 
+/** A read this new is served again even when the student asks for a fresh one, so tapping Refresh can't flood CampX. */
+const REFRESH_FLOOR_MS = 20_000;
+
+/** For Refresh: a new read, unless the kept one is only seconds old. */
+export async function freshPortalData(session: PortalSession, log: CallTiming[] = []): Promise<PortalSyncResult> {
+  const kept = await cachedPortalData(session, log);
+  if (Date.now() - kept.fetchedAt < REFRESH_FLOOR_MS) return kept;
+  firstScreen.delete(sessionKey(session));
+  return cachedPortalData(session, log);
+}
+
 export function cachedSubjects(session: PortalSession, semNo: number): Promise<PortalSubjectAttendance[]> {
   return subjects.get(`${sessionKey(session)}|${semNo}`, () => loadSubjects(session, semNo));
 }

@@ -20,13 +20,13 @@ Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top).
 - [x] C. "Today / tomorrow" card: a straight yes or no, and what it costs
 - [x] D. Subjects: instant when the timetable's totals match CampX's, the slow call only otherwise
 - [x] E. Questions: grouped by day, one compact row per class, "all" per day
-- [ ] F. Calendar: swipe between months, key shows only what the month has
-- [ ] G. Sheets: drag down to close
+- [x] F. Calendar: swipe between months, key shows only what the month has
+- [x] G. Sheets: drag down to close
 - [x] H. Refresh: tap the stamp, and by itself when the app comes back after a while
-- [ ] I. Planner: cheapest long breaks, added in one tap
-- [ ] J. Sign-in: show an example answer
-- [ ] K. Habits: which weekdays and subjects the bunks go to
+- [x] I. Planner: cheapest long breaks, added in one tap
+- [x] J. Sign-in: show an example answer
+- [x] K. Habits: which weekdays and subjects the bunks go to
 - [ ] L. Midpoint review and fixes
-- [ ] M. Offline page with the last number
-- [ ] N. Share the number
+- [x] M. Offline page with the last number
+- [x] N. Share the number
 - [ ] O. Dead code, docs, final checks, screenshots

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { CalendarMark } from './christmas/CalendarMark';
 import type { MonthCalendarData } from '@/domain/schedule/calendar';
 import { DaySheet } from './DaySheet';
@@ -317,21 +317,27 @@ function DayExpansion({ cell, sessions, todayIso, answerableKeys, onAnswer, plan
   );
 }
 
-/** The key, under the grid: attendance marks and the answer prompt on the left, day types and planned bunks on the right. */
-export function CalendarLegend({ planned = false }: { /** Planning: the key also explains the −2 marks. */ planned?: boolean }) {
-  const item = 'flex items-center gap-2';
+/** The key, under the grid: only the marks this month has, so there's never a colour to look up that isn't there. */
+export function CalendarLegend({ data }: { data: MonthCalendarData }) {
+  const cells = [...data.leadingCells, ...data.dayCells, ...data.trailingCells];
+  const has = (test: (cell: MonthCalendarData['dayCells'][number]) => unknown) => cells.some(test);
   const sample = 'grid size-[18px] shrink-0 place-items-center';
   const tile = `${sample} text-micro font-extrabold`;
+  const items: [boolean, ReactNode, string][] = [
+    [has((cell) => cell.needsAnswer), <span key="?" aria-hidden="true" className={`${sample} border-[1.5px] border-dashed border-amber text-[12px] leading-none font-extrabold text-amber-ink`}>?</span>, 'Needs your answer'],
+    [has((cell) => cell.attendance === 'attended'), <span key="a" className={`${sample} ${ATTENDANCE_TINT.attended}`}><AttendanceMark kind="attended" /></span>, 'Attended'],
+    [has((cell) => cell.attendance === 'bunked'), <span key="b" className={`${sample} ${ATTENDANCE_TINT.bunked}`}><AttendanceMark kind="bunked" /></span>, 'Bunked a period'],
+    [has((cell) => cell.attendance === 'absent'), <span key="x" className={`${sample} ${ATTENDANCE_TINT.absent}`}><AttendanceMark kind="absent" /></span>, 'Absent all day'],
+    [has((cell) => cell.plannedBunks), <span key="p" aria-hidden="true" className={`${sample} text-[12px] leading-none font-extrabold text-amber-ink`}>−2</span>, 'Planned bunks'],
+    [has((cell) => cell.isHoliday), <span key="h" aria-hidden="true" className={`${tile} bg-holiday text-holiday-ink`}>H</span>, 'Holiday'],
+    [has((cell) => cell.isExam && !cell.isHoliday), <span key="e" aria-hidden="true" className={`${tile} bg-exam text-exam-ink`}>E</span>, 'Exam'],
+    [has((cell) => cell.isSpecialSaturday && !cell.isHoliday && !cell.isExam), <span key="w" aria-hidden="true" className={`${tile} bg-saturday text-saturday-ink`}>W</span>, 'Working Saturday'],
+  ];
+  const shown = items.filter(([present]) => present);
+  if (shown.length === 0) return null;
   return (
-    <div className="mt-3 grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-3 gap-y-[7px] border-t border-rule px-1 pt-3 text-meta leading-[1.2] font-medium text-muted">
-      <span className={item}><span className={`${sample} ${ATTENDANCE_TINT.attended}`}><AttendanceMark kind="attended" /></span>Attended</span>
-      <span className={item}><span className={`${sample} ${ATTENDANCE_TINT.bunked}`}><AttendanceMark kind="bunked" /></span>Bunked a period</span>
-      <span className={item}><span className={`${sample} ${ATTENDANCE_TINT.absent}`}><AttendanceMark kind="absent" /></span>Absent all day</span>
-      <span className={item}><span aria-hidden="true" className={`${tile} bg-holiday text-holiday-ink`}>H</span>Holiday</span>
-      <span className={item}><span aria-hidden="true" className={`${tile} bg-exam text-exam-ink`}>E</span>Exam</span>
-      <span className={item}><span aria-hidden="true" className={`${tile} bg-saturday text-saturday-ink`}>W</span>Working Saturday</span>
-      <span className={`${item} col-start-1 row-start-4`}><span aria-hidden="true" className={`${sample} border-[1.5px] border-dashed border-amber text-[12px] leading-none font-extrabold text-amber-ink`}>?</span>Needs your answer</span>
-      {planned && <span className={`${item} col-start-2 row-start-4`}><span aria-hidden="true" className={`${sample} text-[12px] leading-none font-extrabold text-amber-ink`}>−2</span>Planned bunks</span>}
-    </div>
+    <ul aria-label="What the marks mean" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-rule px-1 pt-3 text-meta leading-[1.2] font-medium text-muted">
+      {shown.map(([, mark, label]) => <li key={label} className="flex items-center gap-2">{mark}{label}</li>)}
+    </ul>
   );
 }

@@ -332,6 +332,19 @@ dialog::backdrop {
     box-shadow: none;
     padding-bottom: env(safe-area-inset-bottom);
   }
+  /* The grip, and the bar it belongs to: dragging down closes the sheet (use-drag.ts). */
+  .sheet-bar { touch-action: none; padding-top: 20px; }
+  .sheet-bar::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    translate: -50% 0;
+    background-color: var(--color-edge);
+    opacity: .35;
+  }
   @starting-style {
     dialog.sheet[open] { translate: 0 100%; scale: 1; }
   }

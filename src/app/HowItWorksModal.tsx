@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { SheetHeader } from './SheetHeader';
 import { ChevronDownIcon, HelpIcon } from './icons';
 import { MadeBy } from './MadeBy';
 
@@ -15,7 +16,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: 'Signing in and your password',
     body: [
       'Your password goes over HTTPS through dontbunk’s server to CampX, only to get a sign-in token. It’s never logged or saved in a database.',
-      'The token stays in a cookie on this device, and each visit fetches fresh data. CampX ends a sign-in after about a day, so with Keep me signed in ticked your roll number and password are also kept here, encrypted, to sign you back in. Untick it on a shared computer. Log out revokes the token and clears the cookies, saved password and answers from this device.',
+      'The token stays in a cookie on this device, and each visit fetches fresh data. CampX ends a sign-in after about a day, so with Keep me signed in ticked your roll number and password are also kept here, encrypted, to sign you back in. Untick it on a shared computer. Log out revokes the token and clears the cookies, saved password, answers, plans and last result from this device.',
       'Accounts with two-step verification (MFA) turned on aren’t supported yet.',
     ],
   },
@@ -36,8 +37,21 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'The bunk budget',
     body: [
-      'The big number is how many periods you can bunk and still finish at or above 75%. The line under it is where you’d land if you used them all. A double period counts as 2.',
+      'The big number is how many periods you can bunk and still finish at or above 75%. The line beside it is where you’d land if you used them all, and the ruler shows where you stand now. A double period counts as 2.',
       'Below 75%, it shows how many periods in a row get you back, and by when. If 75% is out of reach, it shows the best you can finish at.',
+    ],
+  },
+  {
+    title: 'Can I bunk today, or tomorrow?',
+    body: [
+      'The card under your result answers for the rest of today and for your next day with classes. It starts from bunking all of it; open “Only some of them?” to keep a few classes. It’s only a what-if: nothing is saved and your result doesn’t change.',
+      '“Yes, but…” means you’d still finish at 75%, after going under it for a while on the way.',
+    ],
+  },
+  {
+    title: 'Planning days off',
+    body: [
+      'The Planner is for later days: tap days in its calendar, or add time away. Its cheapest breaks are the stretches off that take the fewest periods, using weekends and holidays you already get. Plans stay on this device and never change your main result.',
     ],
   },
   {
@@ -62,12 +76,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'Reading the calendar',
     body: [
-      'The corner mark is your attendance: a green tick, every period attended; an amber half circle, at least one bunked; a red cross, absent all day. A dashed “?” needs your answer. H, E and W mark holidays, exams and working Saturdays. Tap a day to see its classes.',
+      'The mark under the date is your attendance: a green tick, every period attended; an amber half circle, at least one bunked; a red cross, absent all day. A dashed “?” needs your answer. H, E and W mark holidays, exams and working Saturdays. Tap a day to see its classes; on a phone, swipe to change month.',
     ],
   },
   {
     title: 'If a number looks wrong',
     body: [
+      'Tap Refresh under your result to read CampX again. It also refreshes when you come back to the page after 15 minutes.',
       'If it differs from CampX, trust CampX.',
     ],
   },
@@ -97,11 +112,8 @@ export function HowItWorks() {
         onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}
         className="sheet frame m-auto max-h-[min(86dvh,760px)] w-[calc(100%-32px)] max-w-[560px] overflow-y-auto overscroll-contain p-0 text-ink"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-rule bg-panel px-5 py-3">
-          <h2 id="how-it-works-title" className="section-title text-[19px]">How it works</h2>
-          <button type="button" onClick={() => dialog.current?.close()} className="btn-secondary" aria-label="Close how it works">Close</button>
-        </div>
-        {/* Running prose, so proportional figures: Inter's tabular set also widens the hyphen ("sign - in"). */}
+        <SheetHeader dialog={dialog} title="How it works" titleId="how-it-works-title" closeLabel="Close how it works" large />
+        {/* Running prose, so proportional figures: the tabular set also widens the hyphen ("sign - in"). */}
         <div className="px-5 pt-4 pb-6 text-body leading-[1.55] normal-nums">
           {/* The first section is the short answer; the rest open one at a time. */}
           <div className="grid gap-3">
