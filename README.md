@@ -27,9 +27,9 @@ It's built for a phone, between classes: the answer is the first thing on the sc
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/sign-in.png" alt="Sign-in card: CampX roll number, password and Keep me signed in"></td>
+    <td width="33%"><img src="docs/screenshots/sign-in.png" alt="Sign-in card with an example result under it"></td>
     <td width="33%"><img src="docs/screenshots/result.png" alt="Result card: 79 periods you can bunk and still finish at 75%"></td>
-    <td width="33%"><img src="docs/screenshots/recovery.png" alt="Recovery card: 185 periods in a row to get back to 75%, back by Fri 22 Jan"></td>
+    <td width="33%"><img src="docs/screenshots/recovery.png" alt="Recovery card: 204 periods in a row to get back to 75%, back on Mon 8 Feb"></td>
   </tr>
   <tr>
     <td><b>One sign-in.</b> Your CampX roll number and password, nothing else.</td>
@@ -37,8 +37,8 @@ It's built for a phone, between classes: the answer is the first thing on the sc
     <td><b>Below 75%?</b> How many classes in a row get you back, and by which date.</td>
   </tr>
   <tr>
-    <td width="33%"><img src="docs/screenshots/planner.png" alt="Planner: a month calendar with planned bunks, 70 left after the plan"></td>
-    <td width="33%"><img src="docs/screenshots/subjects.png" alt="Per-subject attendance, with two labs below 75%"></td>
+    <td width="33%"><img src="docs/screenshots/planner.png" alt="Planner: 81 periods to bunk, a month calendar and the cheapest breaks ahead"></td>
+    <td width="33%"><img src="docs/screenshots/subjects.png" alt="Per-subject attendance, three subjects below 75%"></td>
     <td width="33%"><img src="docs/screenshots/result-dark.png" alt="The result card in the dark theme"></td>
   </tr>
   <tr>
@@ -47,6 +47,8 @@ It's built for a phone, between classes: the answer is the first thing on the sc
     <td><b>Light and dark.</b> Follows your phone, with a switch in the header.</td>
   </tr>
 </table>
+
+**Can I bunk tomorrow?** A straight yes or no for today and your next day with classes, and what it costs.
 
 There's also a semester calendar with your attendance marks, holidays, exams and working Saturdays (tap a day for its classes), and on a phone dontbunk can be added to the home screen like an app.
 
