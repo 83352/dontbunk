@@ -33,3 +33,4 @@ Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top).
 - [x] P. "Keep me signed in" tested against a made-up CampX and database; page always rendered per visit
 - [x] Q. 320 and 360 px phones, large text, phones on their side
 - [x] R. Sheets close at the finger's speed; the ruler's pointer slides
+- [x] S. Break finder checked by brute force: it now offers extending days that are already off

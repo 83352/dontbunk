@@ -44,8 +44,9 @@ export function cheapestBreaks({ plannable, plannedKeys, exams, todayIso, lastLi
       let last = first;
       for (; last < days.length && !isExam(days[last]); last++) {
         const next = total + (cost.get(days[last]) ?? 0);
-        // Long enough: carry on only through days that are free anyway.
-        if (last - first >= length && next > total) break;
+        // Long enough: carry on only through days that are free anyway. Days already free on their own are no offer,
+        // so those run on until they include a class.
+        if (total > 0 && last - first >= length && next > total) break;
         total = next;
         if (total > budget) break;
       }
