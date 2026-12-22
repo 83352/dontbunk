@@ -185,10 +185,10 @@ export function describeActivePatches(data: PortalSyncResult, overrides: Calenda
     (s) => s.date > today && s.attended === null && overrides.holidays.some((h) => dateInRange(s.date, h.start, h.end)),
   );
   const holidayNames = [...new Set(droppedHolidays.map((s) => overrides.holidays.find((h) => dateInRange(s.date, h.start, h.end))?.name ?? 'holiday'))];
-  if (holidayNames.length > 0) lines.push(`Holidays not on the portal yet: ${holidayNames.join(', ')}`);
+  if (holidayNames.length > 0) lines.push(`Holidays not on CampX yet: ${holidayNames.join(', ')}`);
 
   const synthetic = patchedTimetable(data, overrides, now).filter((s) => s.synthetic && s.date > today);
   const satDates = [...new Set(synthetic.filter((s) => s.day === 'SATURDAY').map((s) => s.date))];
-  if (satDates.length > 0) lines.push(`Special Saturdays not on the portal yet: ${satDates.map(formatDay).join(', ')}`);
+  if (satDates.length > 0) lines.push(`Special Saturdays not on CampX yet: ${satDates.map(formatDay).join(', ')}`);
   return lines;
 }

@@ -20,8 +20,3 @@ export function resultTier(resultAt75: AttendanceResult): Tier {
   if (ratio >= CAUTION_RATIO) return 'orange';
   return 'yellow';
 }
-
-/** The tier for a student, given a way to run the maths at any target: always runs it at 75%, whatever target was typed. */
-export function tierFor(calculateAt: (targetPercentage: number) => AttendanceResult): Tier {
-  return resultTier(calculateAt(75));
-}

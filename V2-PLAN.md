@@ -26,7 +26,7 @@ Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top).
 - [x] I. Planner: cheapest long breaks, added in one tap
 - [x] J. Sign-in: show an example answer
 - [x] K. Habits: which weekdays and subjects the bunks go to
-- [ ] L. Midpoint review and fixes
+- [x] L. Midpoint review and fixes
 - [x] M. Offline page with the last number
 - [x] N. Share the number
 - [ ] O. Dead code, docs, final checks, screenshots

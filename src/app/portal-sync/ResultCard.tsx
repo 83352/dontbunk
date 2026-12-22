@@ -210,7 +210,7 @@ function Count({ value, decimals = 0, count }: { value: number; decimals?: numbe
 function Line({ label, value, note, tip }: { label: string; value: React.ReactNode; note?: string; tip?: React.ReactNode }) {
   return (
     <div className="flex min-h-[38px] items-center gap-2">
-      <dt className="flex min-w-0 items-center gap-1.5 text-[14px] leading-[1.25] font-semibold">
+      <dt className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[14px] leading-[1.25] font-semibold">
         {label}
         {tip}
         {note && <span className="text-small font-normal text-muted">{note}</span>}
@@ -276,8 +276,8 @@ export function Ruler({ current, target }: { current: number | null; target: num
 function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare, shareNote }: { shareNote: string | null; fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
   return (
     <div className="border-t border-dashed border-edge px-4">
-      <div className="flex min-h-12 items-center gap-x-1">
-        <span className="mr-auto pr-1 font-mono text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
+      <div className="flex min-h-12 items-center gap-x-1 max-[359px]:flex-wrap">
+        <span className="mr-auto pr-1 font-mono max-[359px]:w-full max-[359px]:pt-3 text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
         <button type="button" onClick={onShare} className="btn-quiet gap-1.5 px-2 no-underline"><ShareIcon size={13} />Share</button>
         {onRefresh && (
           <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet -mr-2 gap-1.5 px-2 no-underline disabled:opacity-100">

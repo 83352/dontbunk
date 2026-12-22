@@ -77,7 +77,7 @@ export function PlannerPanel({ state, planFree, timetable, overrides, todayIso, 
           plan={{ plannableKeys: state.plannableKeys, plannedKeys: state.coverage.keys, plannedByDate: state.coverage.byDate, onPlan }}
         />
       </section>
-      <TimeAway todayIso={todayIso} semesterEnd={state.semesterEnd} breaks={state.breaks} onAdd={(from, to) => update(addAway(plan, from, to))} />
+      <TimeAway todayIso={todayIso} semesterEnd={state.semesterEnd} breaks={state.breaks} planned={state.coverage.periods > 0} onAdd={(from, to) => update(addAway(plan, from, to))} />
       {hydrated && <PlanList state={state} />}
     </div>
   );
@@ -123,7 +123,7 @@ function PlanBar({ state, planFree, withPlan, ready }: { state: PlanState; planF
   const tone = over > 0 ? 'text-error' : '';
 
   return (
-    <section aria-label="Your plan" aria-live="polite" className={`sticky top-2 z-20 border border-dashed border-edge bg-panel px-4 py-3 shadow-[0_6px_18px_-12px_var(--color-shadow)]`}>
+    <section aria-label="What the plan does" aria-live="polite" className={`sticky top-2 z-20 border border-dashed border-edge bg-panel px-4 py-3 shadow-[0_6px_18px_-12px_var(--color-shadow)]`}>
       {ready ? (
         <>
           <p className="flex flex-wrap items-baseline gap-x-2.5">
@@ -142,7 +142,7 @@ function PlanBar({ state, planFree, withPlan, ready }: { state: PlanState; planF
 }
 
 /** Days off: the cheapest breaks ahead, one tap each, or any stretch of dates. Either way it's a stretch: every class in it is planned, including ones CampX lists later. */
-function TimeAway({ todayIso, semesterEnd, breaks, onAdd }: { todayIso: string; semesterEnd: string | null; breaks: Break[]; onAdd: (from: string, to: string) => void }) {
+function TimeAway({ todayIso, semesterEnd, breaks, planned, onAdd }: { /** Something is planned already, so a break's cost comes on top. */ planned: boolean; todayIso: string; semesterEnd: string | null; breaks: Break[]; onAdd: (from: string, to: string) => void }) {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const min = addDays(todayIso, 1);
@@ -161,7 +161,7 @@ function TimeAway({ todayIso, semesterEnd, breaks, onAdd }: { todayIso: string; 
                 <span className="w-[64px] shrink-0 font-display whitespace-nowrap text-[26px] leading-none">{found.days}<span className="ml-1 font-sans text-meta font-semibold text-muted">days</span></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] leading-[1.3] font-semibold">{spanLabel(found)}</span>
-                  <span className="mt-0.5 block text-caption text-muted">costs {periodsLabel(found.cost)}</span>
+                  <span className="mt-0.5 block text-caption text-muted">costs {found.cost}{planned ? ' more' : ''} {found.cost === 1 ? 'period' : 'periods'}</span>
                 </span>
                 <button type="button" aria-label={`Add ${spanLabel(found)} to the plan`} onClick={() => onAdd(found.from, found.to)} className="btn-secondary shrink-0">Add</button>
               </li>

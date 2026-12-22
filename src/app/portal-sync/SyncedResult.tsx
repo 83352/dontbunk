@@ -191,7 +191,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
 
   const headsUp = [
     ...patchNotes,
-    ...(!overrides ? ['Holidays and exams the portal hasn’t published yet aren’t counted.'] : []),
+    ...(!overrides ? ['Holidays and exams CampX hasn’t published yet aren’t counted.'] : []),
     ...(phase !== 'over' && hasUnscheduledExamGap(now, overrides) ? ['The next exam isn’t scheduled yet, so it isn’t counted.'] : []),
   ];
   // Where the bunks went, the student's own answers included. Null until there's enough to say.

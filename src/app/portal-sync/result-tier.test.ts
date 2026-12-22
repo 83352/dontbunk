@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculateAttendance } from '@/domain/attendance/engine';
 import type { DatedPeriod } from '@/domain/schedule/types';
-import { resultTier, tierFor } from './result-tier';
+import { resultTier } from './result-tier';
 
 const future: DatedPeriod[] = Array.from({ length: 20 }, (_, index) => ({
   date: `2026-02-${String(2 + Math.floor(index / 2)).padStart(2, '0')}`,
@@ -21,14 +21,5 @@ describe('resultTier', () => {
     expect(resultTier(at(100, 72, 75))).toBe('orange'); // 12 of 20
     expect(resultTier(at(100, 70, 75))).toBe('red'); // 20 of 20
     expect(resultTier(at(100, 40, 75))).toBe('red'); // unreachable
-  });
-  it('tierFor always runs the maths at 75%, whatever target the student typed', () => {
-    const asked: number[] = [];
-    const tier = tierFor((target) => {
-      asked.push(target);
-      return at(100, 90, target);
-    });
-    expect(asked).toEqual([75]);
-    expect(tier).toBe('lime');
   });
 });

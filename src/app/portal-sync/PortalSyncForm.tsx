@@ -111,7 +111,7 @@ export function PortalSyncForm({ initialState, canRemember }: {
   // An app left open overnight (or in another tab) shows an old read: when it's looked at again, read CampX once more.
   const readAt = state.status === 'success' && state.kept && !late ? state.data.fetchedAt : null;
   useEffect(() => {
-    if (readAt === null) return;
+    if (readAt === null || pending) return;
     const onVisible = () => {
       if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - readAt > STALE_AFTER_MS) refresh();
     };
@@ -121,7 +121,7 @@ export function PortalSyncForm({ initialState, canRemember }: {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onVisible);
     };
-  }, [readAt, refresh]);
+  }, [readAt, pending, refresh]);
 
   if (state.status === 'resuming') return <ResumingNotice />;
 

@@ -149,8 +149,8 @@ function DayCell({ cell, isExpanded, isTappable, onDayClick }: DayCellProps) {
     // The tap area reaches halfway into each gap, so taps land on a day 46px wide on a 375px phone, where the tile itself is 42.
     isTappable && `after:absolute after:-inset-0.5 cursor-pointer transition-[scale] duration-200 ease-out hover:inset-ring active:scale-96 active:duration-100 ${isToday ? 'hover:inset-ring-panel' : 'hover:inset-ring-ink'}`,
     isExpanded && 'outline-2 outline-offset-2 outline-ink',
-    // Another month's day is much fainter, so the weeks read on without competing with this month.
-    outsideMonth && !isExpanded && 'opacity-[.42]',
+    // Another month's day is fainter, so the weeks read on without competing with this month.
+    outsideMonth && !isExpanded && 'opacity-60',
   ].filter(Boolean).join(' ');
 
   const srDetail = [
@@ -204,11 +204,11 @@ function sessionStatus(session: PortalTimetableSession, todayIso: string): { lab
   if (session.isSuspended) return { label: 'Suspended', className: 'font-medium text-faint' };
   if (session.attended === true) return { label: 'Attended', icon: 'check', className: 'font-bold text-present' };
   if (session.attended === false) return { label: 'Bunked', icon: 'half', className: 'font-bold text-amber-ink' };
-  if (session.date >= todayIso) return { label: session.synthetic ? 'Upcoming · not on portal yet' : 'Upcoming', className: 'font-medium text-muted' };
-  return { label: session.synthetic ? 'Not on portal yet' : 'Not marked yet', className: 'font-medium text-muted' };
+  if (session.date >= todayIso) return { label: session.synthetic ? 'Upcoming · not on CampX yet' : 'Upcoming', className: 'font-medium text-muted' };
+  return { label: session.synthetic ? 'Not on CampX yet' : 'Not marked yet', className: 'font-medium text-muted' };
 }
 
-/** A long status ("Upcoming · not on portal yet") breaks only at its dot, never mid-phrase. */
+/** A long status ("Upcoming · not on CampX yet") breaks only at its dot, never mid-phrase. */
 function StatusLabel({ label }: { label: string }) {
   const parts = label.split(' · ');
   return parts.map((part, index) => (
@@ -256,10 +256,10 @@ function DayExpansion({ cell, sessions, todayIso, answerableKeys, onAnswer, plan
         const answerable = !!onAnswer && !!answerableKeys?.has(key);
         const canPlan = !!onPlan && !!plannableKeys?.has(key);
         const planned = canPlan && !!plannedKeys?.has(key);
-        // A two-part status ("Upcoming · not on portal yet") would squeeze the subject to a sliver on a
+        // A two-part status ("Upcoming · not on CampX yet") would squeeze the subject to a sliver on a
         // phone, so there it goes under the subject; from 650px it has room in the right-hand column.
         const longStatus = status.label.includes(' · ');
-        const notes = [session.periods.length > 1 ? `${session.periods.length} periods` : null, session.groupName, canPlan && session.synthetic ? 'not on portal yet' : null].filter(Boolean);
+        const notes = [session.periods.length > 1 ? `${session.periods.length} periods` : null, session.groupName, canPlan && session.synthetic ? 'not on CampX yet' : null].filter(Boolean);
         // Beside a Bunk button, the first line drops to the middle of the button's label.
         const lineUp = canPlan ? 'pt-[13px]' : '';
         return (
@@ -312,7 +312,7 @@ function DayExpansion({ cell, sessions, todayIso, answerableKeys, onAnswer, plan
           )}
         </div>
       )}
-      {sessions.length === 0 && <p className="border-t border-rule px-1 py-2.5 text-small text-muted">{cell.isHoliday ? 'No classes: holiday.' : cell.isExam ? 'The portal hasn’t listed this exam’s sessions.' : 'No classes on the portal for this day.'}</p>}
+      {sessions.length === 0 && <p className="border-t border-rule px-1 py-2.5 text-small text-muted">{cell.isHoliday ? 'No classes: holiday.' : cell.isExam ? 'CampX hasn’t listed this exam’s sessions.' : 'No classes on CampX for this day.'}</p>}
     </div>
   );
 }

@@ -109,4 +109,40 @@ describe('decideDay', () => {
     const gone = dataWith(100, 40, [...day, ...later.slice(0, 20)]);
     expect(decide(gone, decisionDays(gone.timetable, now)[0], day).verdict).toBe('out');
   });
+
+  it('agrees with counting it out by hand, on 400 made-up semesters', () => {
+    let seed = 7;
+    const random = (below: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * below); };
+    for (let round = 0; round < 400; round++) {
+      const held = 40 + random(300);
+      const present = Math.min(held, Math.round(held * (0.55 + random(45) / 100)));
+      const isToday = random(2) === 0;
+      const date = isToday ? TODAY : '2026-09-11';
+      const classes = Array.from({ length: 1 + random(6) }, (_, index) => session(date, 11 + index, { periods: Array.from({ length: 1 + random(3) }, (_, period) => period + 1) }));
+      const data = dataWith(held, present, [...classes, ...later.slice(0, random(later.length))]);
+      const day = decisionDays(data.timetable, now)[0];
+      const skipped = classes.filter(() => random(3) > 0);
+      const result = decide(data, day, skipped);
+
+      const count = (list: PortalTimetableSession[]) => list.reduce((sum, item) => sum + item.periods.length, 0);
+      const [periods, missed] = [count(classes), count(skipped)];
+      const rest = count(data.timetable) - periods;
+      const total = held + periods + rest;
+      const attended = present + periods - missed + rest;
+      const clears = (bunks: number) => (attended - bunks) * 100 >= 75 * total;
+      let left = 0;
+      while (left < rest && clears(left + 1)) left += 1;
+
+      expect(result.skipped).toBe(missed);
+      expect(result.percentageAfter).toBeCloseTo(((present + periods - missed) / (held + periods)) * 100, 8);
+      expect(result.finish).toBeCloseTo((attended / total) * 100, 8);
+      if (present * 100 >= 75 * held) {
+        // "Yes" in any form means the semester can still finish at 75%, and "no" means it can't.
+        expect(['yes', 'last', 'dip', 'go'].includes(result.verdict)).toBe(clears(0) || missed === 0);
+        if (result.verdict !== 'over') expect(result.left).toBe(left);
+      }
+      if (result.verdict === 'lost' || result.verdict === 'out') expect(clears(0)).toBe(false);
+      if (result.verdict === 'behind') expect(clears(0)).toBe(true);
+    }
+  });
 });

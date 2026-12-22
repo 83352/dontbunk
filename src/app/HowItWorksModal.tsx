@@ -23,14 +23,14 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: 'Where the numbers come from',
     body: [
-      'Periods held and attended are the portal’s own counts for this semester. Periods to come are read from your timetable, so a lab counts as the periods it takes.',
+      'Periods held and attended are CampX’s own counts for this semester. Periods to come are read from your timetable, so a lab counts as the periods it takes.',
       'When your class splits into batches for labs, only your batch’s lab is counted (worked out from the classes already marked for you).',
     ],
   },
   {
     title: 'Periods that aren’t marked yet',
     body: [
-      'If a period that already ended is still unmarked, dontbunk asks whether you attended. Your result unlocks once every one is answered. Answers stay on this device and are dropped once the portal marks the period.',
+      'If a period that already ended is still unmarked, dontbunk asks whether you attended. Your result unlocks once every one is answered. Answers stay on this device and are dropped once CampX marks the period.',
       'Today’s classes join the list as they end.',
     ],
   },
@@ -70,7 +70,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: 'Exams, holidays and special Saturdays',
     body: [
       'Exam periods count toward your percentage but can’t be bunked, so they’re left out of periods left, full days off and bunks per week.',
-      'When the portal is slow to show a holiday, special Saturday or exam dates, dontbunk adds them from its own calendar until it catches up. A Heads up note says when.',
+      'When CampX is slow to show a holiday, special Saturday or exam dates, dontbunk adds them from its own calendar until it catches up. A Heads up note says when.',
     ],
   },
   {
