@@ -60,7 +60,11 @@ function InstallOverlay({ platform, canPrompt, open, onInstall, onClose }: {
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (open && !element.open) element.showModal();
+    if (open && !element.open) {
+      element.showModal();
+      // Opening scrolls to the first button, which hides the top on a phone on its side.
+      element.scrollTop = 0;
+    }
     if (!open && element.open) element.close();
   }, [open]);
 

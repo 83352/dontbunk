@@ -278,15 +278,18 @@ export function Ruler({ current, target }: { current: number | null; target: num
 function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare, shareNote }: { shareNote: string | null; fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
   return (
     <div className="border-t border-dashed border-edge px-4">
-      <div className="flex min-h-12 items-center gap-x-1 max-[359px]:flex-wrap">
-        <span className="mr-auto pr-1 font-mono max-[359px]:w-full max-[359px]:pt-3 text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
+      <div className="flex min-h-12 flex-wrap items-center gap-x-1">
+        {/* The time never breaks: where the row is too narrow for it all, Share and Refresh go under it. */}
+        <span className="mr-auto py-2 pr-1 font-mono whitespace-nowrap text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
+        <div className="-mx-2 flex items-center gap-x-1">
         <button type="button" onClick={onShare} className="btn-quiet gap-1.5 px-2 no-underline"><ShareIcon size={13} />Share</button>
         {onRefresh && (
-          <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet -mr-2 gap-1.5 px-2 no-underline disabled:opacity-100">
+          <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet gap-1.5 px-2 no-underline disabled:opacity-100">
             <RefreshIcon size={13} className={refreshing ? 'animate-turn' : ''} />
             {refreshing ? 'Checking' : 'Refresh'}
           </button>
         )}
+        </div>
       </div>
       <p role="status" className="text-small">{(issue || shareNote) && !refreshing && <span className="animate-enter block pb-3">{issue ?? shareNote}</span>}</p>
     </div>

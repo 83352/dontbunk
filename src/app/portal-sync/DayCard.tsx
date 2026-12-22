@@ -23,7 +23,7 @@ function answerFor(decision: DayDecision, target: number): { word: string; tone:
   const after = `you’d be at ${percentageAfter.toFixed(2)}%`;
   switch (decision.verdict) {
     case 'yes':
-      return { word: 'Yes.', tone: 'text-present', says: `Bunk ${what} and you’ve still got ${left} left.`, facts: [`Go and you keep ${leftIfGoing}`, after] };
+      return { word: 'Yes.', tone: 'text-present', says: `Bunk ${what} and you’ve still got ${left} left.`, facts: [`Go and you’d have ${leftIfGoing}`, after] };
     case 'last':
       return { word: 'Just about.', tone: 'text-amber-ink', says: `Bunk ${what} and that’s your budget gone.`, facts: ['Nothing left after this', after] };
     case 'dip':
@@ -31,7 +31,7 @@ function answerFor(decision: DayDecision, target: number): { word: string; tone:
         word: 'Yes, but…',
         tone: 'text-amber-ink',
         says: decision.firstDay ? `It’s the first day, so you’d start under ${target}%${decision.backFrom ? ` until ${formatWeekdayDay(decision.backFrom)}` : ''}.` : `You’d drop to ${percentageAfter.toFixed(2)}%, under ${target}%${decision.backFrom ? ` until ${formatWeekdayDay(decision.backFrom)}` : ' for a while'}.`,
-        facts: [left === 0 ? 'Nothing left to bunk after this' : `${left} left to bunk after this`, `Go and you keep ${leftIfGoing}`],
+        facts: [left === 0 ? 'Nothing left to bunk after this' : `${left} left to bunk after this`, `Go and you’d have ${leftIfGoing}`],
       };
     case 'over':
       return { word: 'No.', tone: 'text-error', says: `That’s ${periodsOf(decision.overBy)} more than you can spare. You’d finish at ${decision.finish.toFixed(2)}%.`, facts: [cap(after)] };
@@ -50,7 +50,7 @@ function answerFor(decision: DayDecision, target: number): { word: string; tone:
       return {
         word: 'Go, then.',
         tone: '',
-        says: decision.toRecoverIfGoing ? `${decision.toRecoverIfGoing} periods in a row gets you back to ${target}%.` : `You keep ${leftIfGoing} to bunk later.`,
+        says: decision.toRecoverIfGoing ? `${decision.toRecoverIfGoing} periods in a row gets you back to ${target}%.` : `You’d have ${leftIfGoing} to bunk later.`,
         facts: [cap(after)],
       };
   }
