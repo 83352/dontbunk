@@ -350,6 +350,8 @@ dialog::backdrop {
   }
   @supports (overlay: auto) {
     dialog.sheet:not([open]) { translate: 0 100%; scale: 1; transition-duration: .24s; }
+    /* Let go of mid-drag: it carries on at the finger's speed instead of starting from rest. */
+    dialog.sheet[data-dragged]:not([open]) { transition-timing-function: var(--ease-press); }
   }
 }
 /* The install overlay: the whole screen, nothing of the page behind it. It rises from below; safe areas keep the

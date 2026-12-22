@@ -105,6 +105,12 @@ export function useSheetDrag(handle: RefObject<HTMLElement | null>, dialog: RefO
     move: dialog,
     follow: (distance) => (distance > 0 && !window.matchMedia('(min-width: 650px)').matches ? distance : 0),
     threshold: 90,
-    onRelease: () => dialog.current?.close(),
+    onRelease: () => {
+      const sheet = dialog.current;
+      if (!sheet) return;
+      sheet.setAttribute('data-dragged', '');
+      sheet.close();
+      setTimeout(() => { sheet.removeAttribute('data-dragged'); }, 400);
+    },
   });
 }
