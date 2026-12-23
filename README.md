@@ -27,7 +27,7 @@ It's built for a phone, between classes: the answer is the first thing on the sc
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/screenshots/sign-in.png" alt="Sign-in card with an example result under it"></td>
+    <td width="33%"><img src="docs/screenshots/sign-in.png" alt="Sign-in card"></td>
     <td width="33%"><img src="docs/screenshots/result.png" alt="Result card: 79 periods you can bunk and still finish at 75%"></td>
     <td width="33%"><img src="docs/screenshots/recovery.png" alt="Recovery card: 204 periods in a row to get back to 75%, back on Mon 8 Feb"></td>
   </tr>

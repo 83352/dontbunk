@@ -1,4 +1,4 @@
-import type { Habits } from '@/lib/portal/habits';
+import { missedShare as share, type Habits } from '@/lib/portal/habits';
 import { ChevronDownIcon } from '../icons';
 
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -9,7 +9,6 @@ const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', '
  */
 export function HabitsCard({ habits }: { habits: Habits }) {
   const { weekdays, worst, topSubject, missed, streak } = habits;
-  const share = (day: { held: number; missed: number }) => Math.round((day.missed / day.held) * 100);
   const longest = Math.max(...weekdays.map(share), 1);
   return (
     <details className="slip group/habits">

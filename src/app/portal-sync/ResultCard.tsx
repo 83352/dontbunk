@@ -7,6 +7,7 @@ import { useArrivedLater } from '@/lib/use-arrived-later';
 import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
 import { RefreshIcon, ShareIcon } from '../icons';
+import { missedShare, type Habits } from '@/lib/portal/habits';
 import { shareCard } from '@/lib/share-card';
 import type { Tier } from './result-tier';
 import { FestiveVerdict } from '../christmas/FestiveVerdict';
@@ -57,11 +58,13 @@ function daysRangeTip(result: AttendanceResult): string {
 const COUNT_AFTER_LIFT_MS = 140;
 
 /** The headline answer plus the numbers behind it. Everything is measured against 75%, the college minimum. */
-export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = false, refreshIssue = null, arrivalDelayMs = 0, restored = false }: {
+export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, refreshing = false, refreshIssue = null, arrivalDelayMs = 0, restored = false }: {
   result: AttendanceResult;
   tier: Tier;
   /** When CampX was read, for the "Updated" stamp. */
   fetchedAt: number;
+  /** Where the bunks went, for the shared picture; null when there's too little to say. */
+  habits?: Habits | null;
   /** Reads CampX again; without it (a sign-in that wasn't kept) the stamp is plain text. */
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -110,18 +113,46 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
   const [restingBand, setRestingBand] = useState<string | null>(bandKey);
   if (restingBand !== null && restingBand !== bandKey) setRestingBand(null);
 
+  // The receipt's small notes, worded once for the card and the shared picture.
+  const daysNote = `${days} college ${days === 1 ? 'day' : 'days'}`;
+  const leftNote = result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam` : `${result.teachingWeeks} ${result.teachingWeeks === 1 ? 'week' : 'weeks'}`;
+  const heldNote = `${result.attendedPeriods} attended`;
+
   const band = useRef<HTMLDivElement>(null);
   const [shareNote, setShareNote] = useState<string | null>(null);
   const share = async () => {
     if (!band.current) return;
     const colours = getComputedStyle(band.current);
     const outcome = await shareCard({
-      title,
+      title: mode === 'unreachable' ? 'Best I can finish' : mode === 'recovery' ? title : 'My bunk budget',
       tier: TIER_LABELS[tier],
       number: finalHeadline,
       line: mode === 'unreachable' ? `the best I can finish at, attending everything`
         : mode === 'recovery' ? `periods in a row to get back to ${target}%`
           : `${headline === 1 ? 'period' : 'periods'} I can bunk and still finish at ${result.finalPercentageAtMaximumBunks.toFixed(2)}%`,
+      ruler: { from: rulerStart(result.heldPeriods === 0 ? target : result.currentPercentage, target), current: result.heldPeriods === 0 ? null : result.currentPercentage, target },
+      rows: [
+        ...(mode === 'budget' ? [
+          { label: 'Full days off', value: min === max ? `${min}` : `${min}–${max}` },
+          { label: 'Bunks a week', note: 'on average', value: result.periodsPerWeek.toFixed(1) },
+        ] : mode === 'recovery' ? [
+          { label: `Back at ${target}%`, note: daysNote, value: backBy ?? '—' },
+          { label: 'Attend all, finish at', value: `${recovery.bestAchievablePercentage.toFixed(2)}%` },
+        ] : [
+          { label: `Short of ${target}% by`, note: 'points', value: Math.max(0, target - recovery.bestAchievablePercentage).toFixed(2) },
+        ]),
+        { label: 'Periods left', note: leftNote, value: String(result.regularRemainingPeriods) },
+        { label: 'Held so far', note: heldNote, value: String(result.heldPeriods) },
+      ],
+      bunks: habits && {
+        summary: habits.worst ? `${WEEKDAY_NAMES[habits.worst.weekday]}s, mostly` : `${habits.missed} so far`,
+        days: habits.weekdays.map((day) => ({ label: WEEKDAY_NAMES[day.weekday].slice(0, 3), share: missedShare(day), worst: day.weekday === habits.worst?.weekday })),
+        facts: [
+          ...(habits.topSubject && habits.topSubject.missed > 0 ? [{ label: 'Bunked most', value: habits.topSubject.name, count: habits.topSubject.missed }] : []),
+          { label: 'Attended in a row', value: String(habits.streak) },
+        ],
+      },
+      stamp: `From CampX, ${istStamp(fetchedAt)}`,
       fill: colours.backgroundColor,
       ink: colours.color,
     });
@@ -182,7 +213,7 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
         )}
         {mode === 'recovery' && (
           <>
-            <Line label={`Back at ${target}%`} note={`${days} college ${days === 1 ? 'day' : 'days'}`} value={backBy ?? '—'} />
+            <Line label={`Back at ${target}%`} note={daysNote} value={backBy ?? '—'} />
             <Line label="Attend all, finish at" value={<><Count value={recovery.bestAchievablePercentage} decimals={2} count={count} />%</>} />
           </>
         )}
@@ -191,10 +222,10 @@ export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = fa
         )}
         <Line
           label="Periods left"
-          note={result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam` : `${result.teachingWeeks} ${result.teachingWeeks === 1 ? 'week' : 'weeks'}`}
+          note={leftNote}
           value={<Count value={result.regularRemainingPeriods} count={count} />}
         />
-        <Line label="Held so far" note={`${result.attendedPeriods} attended`} value={<Count value={result.heldPeriods} count={count} />} />
+        <Line label="Held so far" note={heldNote} value={<Count value={result.heldPeriods} count={count} />} />
       </dl>
       <Stamp onShare={share} shareNote={shareNote} fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
     </section>
@@ -232,7 +263,7 @@ const rulerStart = (current: number, target: number) => Math.max(0, Math.min(60,
  * The two labels sit on the outer sides of their marks, so they never meet however close the marks are.
  * (Both labels are placed with `left`: two small elements, moved once per answer.)
  */
-export function Ruler({ current, target }: { current: number | null; target: number }) {
+function Ruler({ current, target }: { current: number | null; target: number }) {
   const from = rulerStart(current ?? target, target);
   const at = (percentage: number) => ((Math.min(100, Math.max(from, percentage)) - from) / (100 - from)) * 100;
   const step = 100 - from > 50 ? 2 : 1;

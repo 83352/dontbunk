@@ -13,6 +13,9 @@ export type Habits = {
   streak: number;
 };
 
+/** The share of a weekday's periods missed, as a whole percentage. */
+export const missedShare = (day: { held: number; missed: number }) => Math.round((day.missed / day.held) * 100);
+
 /** Too little to call it a habit. */
 const MIN_MISSED = 5;
 

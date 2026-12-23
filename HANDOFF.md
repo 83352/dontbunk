@@ -9,7 +9,8 @@ Try the preview on a phone with a real CampX sign-in, then decide whether to mer
 - Result card is a printed receipt: a ruler showing now against 75%, ledger lines, a stamp with Share and Refresh.
 - Subjects load at once from the timetable when its totals equal CampX's exactly; the slow call is the fallback.
 - Questions grouped by day in compact rows. Planner offers the cheapest breaks. "Your bunks" shows habits.
-- Sign-in page has a labelled example. Months swipe, sheets drag closed.
+- Share sends a tall picture of the whole receipt: the answer, the ruler, the metrics and "My bunks". Never the student's name or roll number.
+- Months swipe, sheets drag closed.
 - CampX down or offline: the last result is shown instead of the password form or the browser's error page.
 - Text face is Archivo (was Inter).
 
@@ -22,11 +23,11 @@ light, dark, Christmas and New Year.
 - A real CampX sign-in, a real iPhone or Android phone, the share sheet on a phone.
 
 ## Decisions
-- The yes/no day card was built and then removed at Teja's request; don't add it back unasked.
+- The yes/no day card and the sign-in page's example were built and then removed at Teja's request; don't add them back unasked.
 - A service worker now exists (offline page only; caches no data).
 - The last result (a few numbers) is kept in the browser until log-out.
 
 ## Key files
 - `src/lib/portal/`: `timetable-subjects.ts`, `breaks.ts`, `habits.ts`, `last-result.ts`
-- `src/app/portal-sync/`: `ResultCard.tsx`, `HabitsCard.tsx`, `TroubleCard.tsx`, `ExampleResult.tsx`
+- `src/app/portal-sync/`: `ResultCard.tsx`, `HabitsCard.tsx`, `TroubleCard.tsx`
 - `src/lib/use-drag.ts`, `src/lib/share-card.ts`, `public/sw.js`, `public/offline/`
