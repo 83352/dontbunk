@@ -257,7 +257,6 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
             result={result}
             tier={tier}
             fetchedAt={data.fetchedAt}
-            habits={habits}
             onRefresh={onRefresh}
             refreshing={refreshing}
             refreshIssue={refreshIssue}

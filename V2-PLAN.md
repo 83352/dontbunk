@@ -28,7 +28,7 @@ Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top).
 - [x] K. Habits: which weekdays and subjects the bunks go to
 - [x] L. Midpoint review and fixes
 - [x] M. Offline page with the last number
-- [x] N. Share the number (now the whole receipt, with the metrics and "My bunks")
+- [x] N. Share the number (removed later at the owner's request)
 - [x] O. Dead code, docs, final checks, screenshots
 - [x] P. "Keep me signed in" tested against a made-up CampX and database; page always rendered per visit
 - [x] Q. 320 and 360 px phones, large text, phones on their side

@@ -16,7 +16,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: 'Signing in and your password',
     body: [
       'Your password goes over HTTPS through dontbunk’s server to CampX, only to get a sign-in token. It’s never logged or saved in a database.',
-      'The token stays in a cookie on this device, and each visit fetches fresh data. CampX ends a sign-in after about a day, so with Keep me signed in ticked your roll number and password are also kept here, encrypted, to sign you back in. Untick it on a shared computer. Log out revokes the token and clears the cookies, saved password, answers, plans, last result and the name on your shared card from this device.',
+      'The token stays in a cookie on this device, and each visit fetches fresh data. CampX ends a sign-in after about a day, so with Keep me signed in ticked your roll number and password are also kept here, encrypted, to sign you back in. Untick it on a shared computer. Log out revokes the token and clears the cookies, saved password, answers, plans and last result from this device.',
       'Accounts with two-step verification (MFA) turned on aren’t supported yet.',
     ],
   },

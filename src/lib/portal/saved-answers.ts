@@ -12,8 +12,6 @@ const ANSWERS_KEY = 'dontbunk.portal.answers';
 const OLD_TARGET_KEY = 'dontbunk.portal.target';
 /** The last result shown, for when CampX or the connection is down (last-result.ts). */
 const LAST_KEY = 'dontbunk.portal.last';
-/** The name the student puts on their shared card. */
-const SHARE_NAME_KEY = 'dontbunk.portal.name';
 /** Classes the student plans to bunk, by answerKey, planned from the calendar. */
 const PLANS_KEY = 'dontbunk.portal.plans';
 
@@ -88,12 +86,7 @@ export function keptAnswersScript(keys: string[]): string {
 
 export const readRawAnswers = () => read(ANSWERS_KEY);
 export const readRawLast = () => read(LAST_KEY);
-export const readShareName = () => read(SHARE_NAME_KEY)?.slice(0, 24) ?? '';
 export const readRawPlans = () => read(PLANS_KEY);
-
-export function writeShareName(name: string): void {
-  write(SHARE_NAME_KEY, name.trim() || null);
-}
 
 /** Stores the student’s plan as plans.ts serializes it, or removes it (null). */
 export function writeRawPlans(value: string | null): void {
@@ -115,11 +108,10 @@ export function writeRawLast(value: string): void {
   write(LAST_KEY, value);
 }
 
-/** Called on log out so nothing about the student is left behind on a shared device: answers, plans, the last result and the name on shared cards. */
+/** Called on log out so nothing about the student is left behind on a shared device: answers, plans and the last result. */
 export function clearSavedAnswers(): void {
   write(ANSWERS_KEY, null);
   write(OLD_TARGET_KEY, null);
   write(LAST_KEY, null);
-  write(SHARE_NAME_KEY, null);
   write(PLANS_KEY, null);
 }

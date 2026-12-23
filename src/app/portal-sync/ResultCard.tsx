@@ -1,16 +1,13 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { AttendanceResult } from '@/domain/attendance/types';
 import { formatWeekdayDay, istStamp } from '@/lib/format-date';
 import { useArrivedLater } from '@/lib/use-arrived-later';
 import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
-import { RefreshIcon, ShareIcon } from '../icons';
-import { missedShare, type Habits } from '@/lib/portal/habits';
-import type { ShareCard } from '@/lib/share-card';
+import { RefreshIcon } from '../icons';
 import type { Tier } from './result-tier';
-import { ShareSheet } from './ShareSheet';
 import { FestiveVerdict } from '../christmas/FestiveVerdict';
 import { NewYearVerdict } from '../new-year/NewYear';
 
@@ -59,13 +56,11 @@ function daysRangeTip(result: AttendanceResult): string {
 const COUNT_AFTER_LIFT_MS = 140;
 
 /** The headline answer plus the numbers behind it. Everything is measured against 75%, the college minimum. */
-export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, refreshing = false, refreshIssue = null, arrivalDelayMs = 0, restored = false }: {
+export function ResultCard({ result, tier, fetchedAt, onRefresh, refreshing = false, refreshIssue = null, arrivalDelayMs = 0, restored = false }: {
   result: AttendanceResult;
   tier: Tier;
   /** When CampX was read, for the "Updated" stamp. */
   fetchedAt: number;
-  /** Where the bunks went, for the shared picture; null when there's too little to say. */
-  habits?: Habits | null;
   /** Reads CampX again; without it (a sign-in that wasn't kept) the stamp is plain text. */
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -114,52 +109,6 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
   const [restingBand, setRestingBand] = useState<string | null>(bandKey);
   if (restingBand !== null && restingBand !== bandKey) setRestingBand(null);
 
-  // The receipt's small notes, worded once for the card and the shared picture.
-  const daysNote = `${days} college ${days === 1 ? 'day' : 'days'}`;
-  const leftNote = result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam` : `${result.teachingWeeks} ${result.teachingWeeks === 1 ? 'week' : 'weeks'}`;
-  const heldNote = `${result.attendedPeriods} attended`;
-
-  const band = useRef<HTMLDivElement>(null);
-  // The picture's words and colours, taken when Share is tapped; the pop-up then draws it.
-  const shareDialog = useRef<HTMLDialogElement>(null);
-  const [sharing, setSharing] = useState<ShareCard | null>(null);
-  const share = () => {
-    if (!band.current) return;
-    const colours = getComputedStyle(band.current);
-    setSharing({
-      subject: mode === 'unreachable' ? 'best finish' : mode === 'recovery' ? `way back to ${target}%` : 'bunk budget',
-      tier: TIER_LABELS[tier],
-      number: finalHeadline,
-      line: mode === 'unreachable' ? 'if I attend everything'
-        : mode === 'recovery' ? `${headline === 1 ? 'period' : 'periods in a row'} to reach ${target}%`
-          : `${headline === 1 ? 'period' : 'periods'} I can still bunk`,
-      ruler: { from: rulerStart(result.heldPeriods === 0 ? target : result.currentPercentage, target), current: result.heldPeriods === 0 ? null : result.currentPercentage, target },
-      metrics: [
-        ...(mode === 'budget' ? [
-          { label: 'full days off', value: min === max ? `${min}` : `${min}–${max}` },
-          { label: 'bunks a week', value: result.periodsPerWeek.toFixed(1) },
-        ] : mode === 'recovery' ? [
-          { label: `back at ${target}%`, value: backBy ?? '—' },
-          { label: 'if I attend all', value: `${recovery.bestAchievablePercentage.toFixed(2)}%` },
-        ] : [
-          { label: `points short of ${target}%`, value: Math.max(0, target - recovery.bestAchievablePercentage).toFixed(2) },
-          { label: 'periods attended', value: String(result.attendedPeriods) },
-        ]),
-        { label: 'periods left', value: String(result.regularRemainingPeriods) },
-        { label: 'periods held', value: String(result.heldPeriods) },
-      ],
-      bunks: habits && {
-        summary: habits.worst ? `Mostly ${WEEKDAY_NAMES[habits.worst.weekday]}s` : `${habits.missed} so far`,
-        days: habits.weekdays.map((day) => ({ label: WEEKDAY_NAMES[day.weekday].slice(0, 3), share: missedShare(day), worst: day.weekday === habits.worst?.weekday })),
-        topSubject: habits.topSubject && habits.topSubject.missed > 0 ? habits.topSubject.name : null,
-      },
-      date: istStamp(fetchedAt).split(',')[0],
-      fill: colours.backgroundColor,
-      ink: colours.color,
-    });
-    shareDialog.current?.showModal();
-  };
-
   return (
     // relative z-10: lets the info tip inside open over the block below instead of under it.
     // mb-1: the hard shadow takes 5px of the gap, so the next block sits a little further off.
@@ -172,7 +121,7 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
       style={arrived && arrivalDelayMs ? { animationDelay: `${arrivalDelayMs}ms` } : undefined}
     >
       <p className="sr-only" aria-live="polite">{spoken}</p>
-      <div ref={band} className={TIER_STYLES[tier]}>
+      <div className={TIER_STYLES[tier]}>
         {/* Re-mounted when the answer changes, so the flash marks the new number. The ruler under it stays, so its pointer slides. */}
         <div key={bandKey} className={restingBand === null ? 'animate-flash' : ''}>
         <div className="flex h-10 items-center justify-between gap-3 border-b-2 border-edge pr-3.5 pl-4">
@@ -214,7 +163,7 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
         )}
         {mode === 'recovery' && (
           <>
-            <Line label={`Back at ${target}%`} note={daysNote} value={backBy ?? '—'} />
+            <Line label={`Back at ${target}%`} note={`${days} college ${days === 1 ? 'day' : 'days'}`} value={backBy ?? '—'} />
             <Line label="Attend all, finish at" value={<><Count value={recovery.bestAchievablePercentage} decimals={2} count={count} />%</>} />
           </>
         )}
@@ -223,13 +172,12 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
         )}
         <Line
           label="Periods left"
-          note={leftNote}
+          note={result.examPeriodsRemaining > 0 ? `+${result.examPeriodsRemaining} exam` : `${result.teachingWeeks} ${result.teachingWeeks === 1 ? 'week' : 'weeks'}`}
           value={<Count value={result.regularRemainingPeriods} count={count} />}
         />
-        <Line label="Held so far" note={heldNote} value={<Count value={result.heldPeriods} count={count} />} />
+        <Line label="Held so far" note={`${result.attendedPeriods} attended`} value={<Count value={result.heldPeriods} count={count} />} />
       </dl>
-      <Stamp onShare={share} fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
-      <ShareSheet dialog={shareDialog} card={sharing} />
+      <Stamp fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
     </section>
   );
 }
@@ -308,21 +256,17 @@ function Ruler({ current, target }: { current: number | null; target: number }) 
 }
 
 /** The foot of the receipt: when CampX was read, and a tap to read it again. A refresh that fails says so here and keeps the old read. */
-function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare }: { fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
+function Stamp({ fetchedAt, onRefresh, refreshing, issue }: { fetchedAt: number; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
   return (
     <div className="border-t border-dashed border-edge px-4">
-      <div className="flex min-h-12 flex-wrap items-center gap-x-1">
-        {/* The time never breaks: where the row is too narrow for it all, Share and Refresh go under it. */}
-        <span className="mr-auto py-2 pr-1 font-mono whitespace-nowrap text-meta leading-[1.35] font-medium text-muted">From CampX<br />{istStamp(fetchedAt)}</span>
-        <div className="-mx-2 flex items-center gap-x-1">
-        <button type="button" onClick={onShare} className="btn-quiet gap-1.5 px-2 no-underline"><ShareIcon size={13} />Share</button>
+      <div className="flex min-h-12 items-center gap-x-3">
+        <span className="mr-auto py-2 font-mono text-meta leading-[1.35] font-medium text-muted">From CampX, <span className="whitespace-nowrap">{istStamp(fetchedAt)}</span></span>
         {onRefresh && (
-          <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet gap-1.5 px-2 no-underline disabled:opacity-100">
+          <button type="button" onClick={onRefresh} disabled={refreshing} className="btn-quiet -mr-2 gap-1.5 px-2 no-underline disabled:opacity-100">
             <RefreshIcon size={13} className={refreshing ? 'animate-turn' : ''} />
             {refreshing ? 'Checking' : 'Refresh'}
           </button>
         )}
-        </div>
       </div>
       <p role="status" className="text-small">{issue && !refreshing && <span className="animate-enter block pb-3">{issue}</span>}</p>
     </div>
