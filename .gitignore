@@ -45,3 +45,6 @@ next-env.d.ts
 /*.jpg
 /*.jpeg
 /*.png
+
+# Working notes, kept on this machine only
+/HANDOFF.md
