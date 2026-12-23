@@ -1,9 +1,9 @@
 # Handoff: dontbunk V2 (23 Dec 2026)
 
-**State:** finished on local branch `v2` in `C:\dontbunk-v2`. Nothing pushed, deployed or migrated. Plan and findings: `V2-PLAN.md`.
+**State:** finished on local branch `v2` in `C:\dontbunk-v2`. Pushed to GitHub as `v2` on 23 Dec 2026 for a preview (https://dontbunk-git-v2-tmanchikatla2007gmailcoms-projects.vercel.app). Not merged; the live site is unchanged. Plan and findings: `V2-PLAN.md`.
 
 ## Next step
-Look at the before/after sheets in `.v2-review\sheets\` (not in git), then decide whether to push `v2` for a preview.
+Try the preview on a phone with a real CampX sign-in, then decide whether to merge `v2` into `main`. Before/after sheets: `.v2-review\sheets\` (not in git).
 
 ## What changed
 - Result card is a printed receipt: a ruler showing now against 75%, ledger lines, a stamp with Share and Refresh.
