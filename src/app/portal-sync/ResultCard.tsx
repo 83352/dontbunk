@@ -8,8 +8,9 @@ import { useCountUp } from '@/lib/use-count-up';
 import { InfoTip } from '../InfoTip';
 import { RefreshIcon, ShareIcon } from '../icons';
 import { missedShare, type Habits } from '@/lib/portal/habits';
-import { shareCard } from '@/lib/share-card';
+import type { ShareCard } from '@/lib/share-card';
 import type { Tier } from './result-tier';
+import { ShareSheet } from './ShareSheet';
 import { FestiveVerdict } from '../christmas/FestiveVerdict';
 import { NewYearVerdict } from '../new-year/NewYear';
 
@@ -119,44 +120,44 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
   const heldNote = `${result.attendedPeriods} attended`;
 
   const band = useRef<HTMLDivElement>(null);
-  const [shareNote, setShareNote] = useState<string | null>(null);
-  const share = async () => {
+  // The picture's words and colours, taken when Share is tapped; the pop-up then draws it.
+  const shareDialog = useRef<HTMLDialogElement>(null);
+  const [sharing, setSharing] = useState<ShareCard | null>(null);
+  const share = () => {
     if (!band.current) return;
     const colours = getComputedStyle(band.current);
-    const outcome = await shareCard({
-      title: mode === 'unreachable' ? 'Best I can finish' : mode === 'recovery' ? title : 'My bunk budget',
+    setSharing({
+      subject: mode === 'unreachable' ? 'best finish' : mode === 'recovery' ? `way back to ${target}%` : 'bunk budget',
       tier: TIER_LABELS[tier],
       number: finalHeadline,
-      line: mode === 'unreachable' ? `the best I can finish at, attending everything`
-        : mode === 'recovery' ? `periods in a row to get back to ${target}%`
-          : `${headline === 1 ? 'period' : 'periods'} I can bunk and still finish at ${result.finalPercentageAtMaximumBunks.toFixed(2)}%`,
+      line: mode === 'unreachable' ? 'if I attend everything'
+        : mode === 'recovery' ? `${headline === 1 ? 'period' : 'periods in a row'} to reach ${target}%`
+          : `${headline === 1 ? 'period' : 'periods'} I can still bunk`,
       ruler: { from: rulerStart(result.heldPeriods === 0 ? target : result.currentPercentage, target), current: result.heldPeriods === 0 ? null : result.currentPercentage, target },
-      rows: [
+      metrics: [
         ...(mode === 'budget' ? [
-          { label: 'Full days off', value: min === max ? `${min}` : `${min}–${max}` },
-          { label: 'Bunks a week', note: 'on average', value: result.periodsPerWeek.toFixed(1) },
+          { label: 'full days off', value: min === max ? `${min}` : `${min}–${max}` },
+          { label: 'bunks a week', value: result.periodsPerWeek.toFixed(1) },
         ] : mode === 'recovery' ? [
-          { label: `Back at ${target}%`, note: daysNote, value: backBy ?? '—' },
-          { label: 'Attend all, finish at', value: `${recovery.bestAchievablePercentage.toFixed(2)}%` },
+          { label: `back at ${target}%`, value: backBy ?? '—' },
+          { label: 'if I attend all', value: `${recovery.bestAchievablePercentage.toFixed(2)}%` },
         ] : [
-          { label: `Short of ${target}% by`, note: 'points', value: Math.max(0, target - recovery.bestAchievablePercentage).toFixed(2) },
+          { label: `points short of ${target}%`, value: Math.max(0, target - recovery.bestAchievablePercentage).toFixed(2) },
+          { label: 'periods attended', value: String(result.attendedPeriods) },
         ]),
-        { label: 'Periods left', note: leftNote, value: String(result.regularRemainingPeriods) },
-        { label: 'Held so far', note: heldNote, value: String(result.heldPeriods) },
+        { label: 'periods left', value: String(result.regularRemainingPeriods) },
+        { label: 'periods held', value: String(result.heldPeriods) },
       ],
       bunks: habits && {
-        summary: habits.worst ? `${WEEKDAY_NAMES[habits.worst.weekday]}s, mostly` : `${habits.missed} so far`,
+        summary: habits.worst ? `Mostly ${WEEKDAY_NAMES[habits.worst.weekday]}s` : `${habits.missed} so far`,
         days: habits.weekdays.map((day) => ({ label: WEEKDAY_NAMES[day.weekday].slice(0, 3), share: missedShare(day), worst: day.weekday === habits.worst?.weekday })),
-        facts: [
-          ...(habits.topSubject && habits.topSubject.missed > 0 ? [{ label: 'Bunked most', value: habits.topSubject.name, count: habits.topSubject.missed }] : []),
-          { label: 'Attended in a row', value: String(habits.streak) },
-        ],
+        topSubject: habits.topSubject && habits.topSubject.missed > 0 ? habits.topSubject.name : null,
       },
-      stamp: `From CampX, ${istStamp(fetchedAt)}`,
+      date: istStamp(fetchedAt).split(',')[0],
       fill: colours.backgroundColor,
       ink: colours.color,
     });
-    setShareNote(outcome === 'saved' ? 'Saved as a picture.' : outcome === 'failed' ? 'Couldn’t make the picture. Try again.' : null);
+    shareDialog.current?.showModal();
   };
 
   return (
@@ -227,7 +228,8 @@ export function ResultCard({ result, tier, fetchedAt, habits = null, onRefresh, 
         />
         <Line label="Held so far" note={heldNote} value={<Count value={result.heldPeriods} count={count} />} />
       </dl>
-      <Stamp onShare={share} shareNote={shareNote} fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
+      <Stamp onShare={share} fetchedAt={fetchedAt} onRefresh={onRefresh} refreshing={refreshing} issue={refreshIssue} />
+      <ShareSheet dialog={shareDialog} card={sharing} />
     </section>
   );
 }
@@ -306,7 +308,7 @@ function Ruler({ current, target }: { current: number | null; target: number }) 
 }
 
 /** The foot of the receipt: when CampX was read, and a tap to read it again. A refresh that fails says so here and keeps the old read. */
-function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare, shareNote }: { shareNote: string | null; fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
+function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare }: { fetchedAt: number; onShare: () => void; onRefresh?: () => void; refreshing: boolean; issue: string | null }) {
   return (
     <div className="border-t border-dashed border-edge px-4">
       <div className="flex min-h-12 flex-wrap items-center gap-x-1">
@@ -322,7 +324,7 @@ function Stamp({ fetchedAt, onRefresh, refreshing, issue, onShare, shareNote }: 
         )}
         </div>
       </div>
-      <p role="status" className="text-small">{(issue || shareNote) && !refreshing && <span className="animate-enter block pb-3">{issue ?? shareNote}</span>}</p>
+      <p role="status" className="text-small">{issue && !refreshing && <span className="animate-enter block pb-3">{issue}</span>}</p>
     </div>
   );
 }
