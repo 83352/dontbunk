@@ -16,10 +16,6 @@ export function ExampleResult() {
           </div>
           <Ruler current={82} target={75} />
         </div>
-        <div className="flex items-baseline gap-3 border-t border-edge px-4 py-3.5">
-          <span className="font-display text-[28px] leading-none text-present">Yes.</span>
-          <p className="text-[14px] leading-[1.35] font-semibold">Bunk all 7 periods tomorrow and you&rsquo;ve still got 64 left.</p>
-        </div>
       </div>
     </figure>
   );

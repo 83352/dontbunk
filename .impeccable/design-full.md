@@ -304,9 +304,6 @@ A 46px tile (56px at 650px and up) with the day number and a shape mark: Tile fi
 ### The receipt (signature)
 The result card reads as a printed slip: colour band with the answer, a **ruler** printed along the band's foot (75% as a long tick, "now" as a pointer that slides when an answer changes), ledger lines with leaders, then a dashed tear line and the stamp (when CampX was read, Share, Refresh). The ruler's labels are kept on the card and never overlap. The sign-in page's example reuses the ruler and is always labelled "Example."
 
-### The day card
-A slip under the result. One or two tabs (Today, Tomorrow or the next day with classes), the answer as an Anton word ("Yes.", "No.", "Not now.") in green, amber or red ink, then one bold sentence of consequence and one muted line of facts.
-
 ### Questions and arrival (signature)
 Unmarked periods become a frame titled "Did you attend these?" with an "N of M answered" count. Answering the last one folds the frame into a one-line slip summary and the result lifts in; the blocks below glide to their new places (FLIP, transforms only, 420ms; a new block fades in after 240ms).
 

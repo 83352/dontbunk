@@ -42,13 +42,6 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
-    title: 'Can I bunk today, or tomorrow?',
-    body: [
-      'The card under your result answers for the rest of today and for your next day with classes. It starts from bunking all of it; open “Only some of them?” to keep a few classes. It’s only a what-if: nothing is saved and your result doesn’t change.',
-      '“Yes, but…” means you’d still finish at 75%, after going under it for a while on the way.',
-    ],
-  },
-  {
     title: 'Planning days off',
     body: [
       'The Planner is for later days: tap days in its calendar, or add time away. Its cheapest breaks are the stretches off that take the fewest periods, using weekends and holidays you already get. Plans stay on this device and never change your main result.',

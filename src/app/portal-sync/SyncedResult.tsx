@@ -32,9 +32,6 @@ import { InstallPromptTrigger } from '../InstallPrompt';
 import { MonthCalendar } from '../MonthCalendar';
 import { ResultSkeleton } from '../ResultSkeleton';
 import { RawDataDump } from './RawDataDump';
-import { DayCard } from './DayCard';
-import { DayCardSkeleton } from './DayCardSkeleton';
-import { decisionDays } from '@/lib/portal/day-decision';
 import { SubjectsCard } from './SubjectsCard';
 import { fitDisplaySize, ResultCard } from './ResultCard';
 import { resultTier } from './result-tier';
@@ -118,10 +115,6 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
   const phase = result ? semesterPhase(result, todayIso, semesterEnd) : null;
 
 
-  // "Can I bunk today?": a what-if on the day in front of the student, once there's a budget to spend.
-  const days = useMemo(() => decisionDays(patched, now, overrides), [patched, now, overrides]);
-  const showDay = result !== null && phase !== 'waiting' && phase !== 'over' && days.length > 0;
-
   const knownSubjects = useMemo(() => subjectsFromTimetable(data), [data]);
 
   // The planner works from the same answers, so it waits for every one (see PlannerPanel). Read here, with the
@@ -204,7 +197,7 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
   // the result, Subjects, Heads up and Data check. The calendar spans all of that column's rows;
   // the last row is 1fr, so a calendar taller than the column adds room under the column, never
   // between its blocks. Smaller screens keep one column, in this order.
-  const leftBlocks = [ungraded.length > 0, true, showDay || (keptCheck && days.length > 0), true, habits !== null, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
+  const leftBlocks = [ungraded.length > 0, true, true, habits !== null, showHeadsUp, SHOW_DATA_CHECK].filter(Boolean).length;
 
   // The last answer in the questions folds them away, taking the pressed button with it. Before the
   // first frame: if the fold left the result above the screen (answered at the bottom of a long list),
@@ -289,11 +282,6 @@ export function SyncedResult({ data, overrides, subjectsAvailable, serverNow, on
           {keptCheck && <ResultSkeleton untilRead="kept" />}
         </>
       )}
-
-      {showDay && pastOverrides && (
-        <DayCard days={days} data={data} overrides={overrides} now={now} todayIso={todayIso} pastOverrides={pastOverrides} target={TARGET} arrivalDelayMs={arrived ? ARRIVAL_LIFT_MS : 0} />
-      )}
-      {!showDay && keptCheck && days.length > 0 && <DayCardSkeleton untilRead="kept" />}
 
       <SubjectsCard semNo={data.currentSemNo} target={TARGET} known={knownSubjects} available={subjectsAvailable} onLateIssue={onLateIssue} />
 

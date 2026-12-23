@@ -65,8 +65,6 @@ export const SCENARIOS = {
   resuming: 'Signing back in',
   trouble: 'CampX not answering, still signed in',
   budget: 'Result: safe (lime)',
-  today: 'Result, with classes left today',
-  dip: 'Result: just above 75%, a day off dips under',
   careful: 'Result: careful (yellow)',
   recovery: 'Result: get back to 75% (orange)',
   unreachable: 'Result: best you can finish (red)',
@@ -116,7 +114,6 @@ const RECOVERY: Habits = { absent: 0.27, afternoon: 0.3 };
 const HABITS: Partial<Record<Scenario, Habits>> = {
   careful: CAREFUL,
   recovery: RECOVERY,
-  dip: { absent: 0.155, afternoon: 0.21 },
   unreachable: { absent: 0.46, afternoon: 0.3 },
   'plan-under': RECOVERY,
 };
@@ -207,17 +204,6 @@ export function buildScenario(scenario: Scenario): ScenarioData {
         attended,
       });
     }
-  }
-  // Today, whatever the hour or the weekday: two classes marked and three to come (they end at 23:59, so they stay open).
-  if (scenario === 'today') {
-    const usual = timetable.filter((s) => s.date === today);
-    for (const s of usual) timetable.splice(timetable.indexOf(s), 1);
-    const at = timetable.findIndex((s) => s.date > today);
-    timetable.splice(at, 0, ...WEEK[1].map(([key, first, length], index) => ({
-      date: today, day: DAY_NAMES[weekday(today)], fromTime: PERIOD_TIMES[first - 1][0], toTime: index < 2 ? '00:01:00' : '23:59:00',
-      periods: Array.from({ length }, (_, offset) => first + offset), subjectName: SUBJECTS[key].name, subjectCode: SUBJECTS[key].code,
-      facultyNames: [SUBJECTS[key].faculty], groupName: null, isSuspended: false, completed: index < 2, attended: index < 2 ? true : null,
-    })));
   }
   // The portal hasn't marked the last class day's afternoon yet.
   if (unmarked) {

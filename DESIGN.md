@@ -204,6 +204,6 @@ Don't:
 - Don't colour a holiday red or signal state by colour alone.
 - Don't play entrance motion on first-paint content, or let numbers jump while they count (size Anton numbers from their final text).
 - Don't go below 11px type.
-Components (13): The Receipt (ruler, ledger, stamp), The Day Card, Buttons, Navigation, Motion, Primary Button, Secondary Button, Text Input, Checkbox, Header Bar, Result Card, Slip, Calendar Day Tiles
+Components (12): The Receipt (ruler, ledger, stamp), Buttons, Navigation, Motion, Primary Button, Secondary Button, Text Input, Checkbox, Header Bar, Result Card, Slip, Calendar Day Tiles
 Map: src/app/Phrases.tsx
 Full: .impeccable/design-full.md (read a section when you need its detail)

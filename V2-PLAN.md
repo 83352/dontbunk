@@ -17,7 +17,7 @@ Keep the identity Teja chose (cream, ink, lime, orange, Anton, tier-filled top).
 ## Checklist
 - [x] A. Text face and shared chrome (type, buttons, slips)
 - [x] B. Result card: ruler and ledger
-- [x] C. "Today / tomorrow" card: a straight yes or no, and what it costs
+- [x] C. "Today / tomorrow" card: built, then removed at Teja's request (23 Dec 2026)
 - [x] D. Subjects: instant when the timetable's totals match CampX's, the slow call only otherwise
 - [x] E. Questions: grouped by day, one compact row per class, "all" per day
 - [x] F. Calendar: swipe between months, key shows only what the month has

@@ -16,7 +16,7 @@ Working list, tackled one at a time. Tick a box when it is done and verified.
 ## Confusing or misleading UI and wording
 
 - [x] 9. Disabled main button doesn't say why; put the reason next to it.
-- [x] 10. No direct "Can I bunk today?" answer. Decided then: leave as it is. V2 (Dec 2026) answers it: the day card.
+- [x] 10. No direct "Can I bunk today?" answer. Decided: leave as it is. (V2 tried a day card; Teja removed it, 23 Dec 2026.)
 - [x] 11. Vocabulary is inconsistent (Bunked / Bunking / Absent / −5 bunked; Attended all / Attend all; Reset all → Clear all / Keep).
 - [x] 12. Result card colours (green / yellow / orange / red) are never explained.
 - [x] 13. Recovery card is dense; "consecutive" is ambiguous. Say "Don't bunk anything until about <date>".

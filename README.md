@@ -48,8 +48,6 @@ It's built for a phone, between classes: the answer is the first thing on the sc
   </tr>
 </table>
 
-**Can I bunk tomorrow?** A straight yes or no for today and your next day with classes, and what it costs.
-
 There's also a semester calendar with your attendance marks, holidays, exams and working Saturdays (tap a day for its classes), and on a phone dontbunk can be added to the home screen like an app.
 
 Screenshots use a made-up student from the built-in [dev states page](#working-on-the-ui).
