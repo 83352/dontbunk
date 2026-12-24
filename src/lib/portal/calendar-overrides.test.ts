@@ -86,6 +86,26 @@ describe('the calendar file against the regulations', () => {
   }
 });
 
+describe('the 2027 holidays', () => {
+  // MGIT circular No.MGIT/Admin/Estt/43/2026 (24 Dec 2026): both tables, each date with the weekday printed next to it.
+  const circular = `
+    2027-01-14 Thu, 2027-01-15 Fri, 2027-01-26 Tue, 2027-03-06 Sat, 2027-03-10 Wed, 2027-03-11 Thu, 2027-03-22 Mon,
+    2027-03-26 Fri, 2027-04-05 Mon, 2027-04-07 Wed, 2027-04-14 Wed, 2027-04-15 Thu, 2027-05-17 Mon, 2027-06-15 Tue,
+    2027-08-02 Mon, 2027-08-15 Sun, 2027-08-26 Thu, 2027-09-04 Sat, 2027-10-02 Sat, 2027-10-07 Thu, 2027-10-09 Sat,
+    2027-10-10 Sun, 2027-10-29 Fri, 2027-11-14 Sun, 2027-12-25 Sat, 2027-12-26 Sun`.split(',').map((line) => line.trim());
+
+  it('match the college circular, date and weekday', () => {
+    const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const listed = calendarFile.holidays
+      .filter((h) => h.start.startsWith('2027-'))
+      .map((h) => {
+        expect(h.end).toBe(h.start);
+        return `${h.start} ${names[new Date(`${h.start}T00:00:00Z`).getUTCDay()]}`;
+      });
+    expect(listed).toEqual(circular);
+  });
+});
+
 describe('semester 4 with the real calendar file', () => {
   // The portal has semester 4's own classes only, from Mon 30 Nov.
   const data: PortalSyncResult = {
